@@ -1,0 +1,3683 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>ISTANA CARTES — Pengembaraan Matematik 3D (Tingkatan 2)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..900;1,9..40,400..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Sticker palette) */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules & Placeholders */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+      --placeholder-gray: #a6a6a6;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --tertiary-soft: #e0f5ff;
+      --error: #c53030;
+      --on-error: #ffffff;
+      --error-soft: #fde8e8;
+
+      /* Semantic */
+      --positive: #15803d;
+      --positive-soft: #dcfce7;
+      --warning: #d96a00;
+      --warning-soft: #fef3c7;
+
+      /* Intro night/festive math backdrop tokens */
+      --intro-sky-top: #1c1038;
+      --intro-sky-mid: #2c1958;
+      --intro-sky-bot: #47206d;
+      --intro-grid: rgba(255, 255, 255, 0.14);
+      --intro-axis: #5eead4;
+      --intro-gold: #ffd447;
+      --intro-cyan: #38bdf8;
+      --intro-pink: #ff66b8;
+      --intro-lime: #a3e635;
+      --intro-card-glass: rgba(255, 255, 255, 0.96);
+
+      /* Data & Option series */
+      --data-1: #c2207f;
+      --data-2: #0096cc;
+      --data-3: #d96a00;
+      --data-4: #7c52aa;
+      --data-context: #c8b8d0;
+
+      /* Focus */
+      --focus: #c2207f;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+
+      /* Type scale */
+      --display-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion & Shadows */
+      --shadow-pink: 0 4px 16px rgb(194 32 127 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(194 32 127 / 0.34);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --shadow-gold: 0 8px 24px rgb(255 212 71 / 0.35);
+      --shadow-gold-deep: 0 14px 36px rgb(255 212 71 / 0.55);
+      --shadow-logo-drop: drop-shadow(0 16px 32px rgb(0 0 0 / 0.35));
+      --ring-focus-pink: 0 0 0 3px rgb(194 32 127 / 0.18);
+      --modal-scrim: rgb(28 16 56 / 0.72);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--background);
+      height: 100%;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       SCREEN 1: INTRO BERLOGO & UNSUR MATEMATIK
+       ===================================================================== */
+    .intro-screen {
+      position: relative;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--intro-sky-top) 0%, var(--intro-sky-mid) 52%, var(--intro-sky-bot) 100%);
+    }
+
+    .intro-cartes-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floating-math-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .math-glyph {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      user-select: none;
+      opacity: 0.85;
+      animation: mathDrift 7s var(--ease-in-out) infinite alternate;
+      filter: drop-shadow(0 0 10px currentColor);
+    }
+
+    .glyph-pink { color: var(--intro-pink); }
+    .glyph-cyan { color: var(--intro-cyan); }
+    .glyph-gold { color: var(--intro-gold); }
+    .glyph-lime { color: var(--intro-lime); }
+
+    @keyframes mathDrift {
+      0% { transform: translateY(0px) rotate(-4deg) scale(1); }
+      100% { transform: translateY(-18px) rotate(5deg) scale(1.08); }
+    }
+
+    .intro-center-stage {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 760px;
+      width: 100%;
+      gap: var(--space-lg);
+    }
+
+    .intro-logo-wrap {
+      width: min(520px, 92vw);
+      animation: logoFloatPulse 4.2s var(--ease-in-out) infinite;
+      filter: var(--shadow-logo-drop);
+    }
+
+    @keyframes logoFloatPulse {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-12px) scale(1.028); }
+    }
+
+    .intro-pill-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      background: var(--intro-card-glass);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: var(--shadow-sky);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: none;
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      min-height: 44px;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .btn-tertiary {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-sky);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .btn-mula-hero {
+      background: linear-gradient(135deg, var(--intro-gold) 0%, var(--warning) 100%);
+      color: var(--on-surface);
+      font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.65rem);
+      font-weight: 900;
+      padding: var(--space-md) var(--space-2xl);
+      min-height: 64px;
+      letter-spacing: 0.04em;
+      box-shadow: var(--shadow-gold);
+      border: 4px solid var(--surface-container-low);
+    }
+    .btn-mula-hero:hover:not(:disabled) {
+      transform: scale(1.06) translateY(-3px);
+      box-shadow: var(--shadow-gold-deep);
+    }
+
+    /* =====================================================================
+       SCREEN 2: BORANG MAKLUMAT MURID
+       ===================================================================== */
+    .form-screen {
+      position: relative;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+      overflow-y: auto;
+      background: linear-gradient(155deg, var(--intro-sky-top) 0%, var(--intro-sky-mid) 52%, var(--intro-sky-bot) 100%);
+    }
+
+    .form-card {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 660px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-pink-deep);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .form-card-header h1 {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+    .form-card-header h1 em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .form-card-header p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 600;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .field-input::placeholder {
+      color: var(--placeholder-gray);
+      font-weight: 400;
+      opacity: 1;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: var(--ring-focus-pink);
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .diff-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      cursor: pointer;
+      text-align: left;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .diff-card:hover { transform: var(--lift); }
+    .diff-card.selected {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .diff-title {
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+    .diff-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .diff-pts {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 800;
+    }
+
+    .inline-error {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--error-soft);
+      color: var(--error);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* =====================================================================
+       SCREEN 3: MAIN 3D CARNIVAL GAME (FULLSCREEN EXPERIENCE)
+       ===================================================================== */
+    .game-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      background: var(--background);
+      overflow: hidden;
+    }
+
+    .game-header {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-pink);
+      z-index: 10;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 6px 14px;
+      border-radius: var(--rounded-full);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      font-size: 0.95rem;
+    }
+
+    .student-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      padding: 5px 12px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: 6px 14px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .hud-chip strong {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    .hud-chip.hud-score strong { color: var(--primary); }
+
+    .progress-track {
+      width: 76px;
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .btn-hud {
+      min-height: 38px;
+      padding: 6px 14px;
+      font-size: var(--label-size);
+    }
+
+    /* Main Split Grid: Large 3D Left + Question Panel Right */
+    .game-workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(350px, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-md);
+    }
+
+    .viewport-card {
+      position: relative;
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      background: var(--surface-container-high);
+      box-shadow: var(--shadow-sky);
+      min-height: 360px;
+      height: 100%;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #game-canvas:active { cursor: grabbing; }
+
+    .viewport-hud-top {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+
+    .vp-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--intro-card-glass);
+      color: var(--on-surface);
+      padding: 6px 14px;
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      box-shadow: var(--shadow-sky);
+    }
+
+    .camera-control-box {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--intro-card-glass);
+      padding: 6px 12px;
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-grape);
+    }
+    .camera-control-box label {
+      font-size: var(--label-size);
+      font-weight: 800;
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .camera-slider {
+      width: 96px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+    .cam-mini-btn {
+      border: none;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded-full);
+      padding: 4px 10px;
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 28px;
+    }
+    .cam-mini-btn:hover { background: var(--primary-container); }
+
+    .viewport-hud-bottom {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+
+    .dart-toast {
+      pointer-events: none;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      font-weight: 900;
+      font-size: var(--subhead-size);
+      box-shadow: var(--shadow-pink-deep);
+      transform: translateY(10px);
+      opacity: 0;
+      transition: transform var(--dur-short) var(--ease-bounce), opacity var(--dur-short) var(--ease-out);
+    }
+    .dart-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .dart-toast.toast-good { background: var(--positive-soft); color: var(--positive); }
+    .dart-toast.toast-bad { background: var(--error-soft); color: var(--error); }
+
+    /* Right Question & Booth Panel */
+    .question-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-pink);
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .q-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .q-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .tp-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--rounded-full);
+      background: var(--secondary);
+      color: var(--on-secondary);
+      font-size: var(--label-size);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .pts-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--rounded-full);
+      background: var(--warning-soft);
+      color: var(--warning);
+      font-size: var(--label-size);
+      font-weight: 800;
+    }
+
+    .q-title-num {
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .q-question-text {
+      margin: 0;
+      font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+
+    .q-diagram-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .q-diagram-box svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+    }
+
+    .hint-box {
+      background: var(--tertiary-soft);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 52px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: 2px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .opt-btn:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-pink);
+    }
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: var(--rounded-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--on-primary);
+    }
+    .opt-a .opt-letter { background: var(--data-1); }
+    .opt-b .opt-letter { background: var(--data-2); }
+    .opt-c .opt-letter { background: var(--data-3); }
+    .opt-d .opt-letter { background: var(--data-4); }
+
+    .opt-btn.is-correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .opt-btn.is-wrong {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .feedback-card {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .feedback-card.fb-good { background: var(--positive-soft); }
+    .feedback-card.fb-bad { background: var(--error-soft); }
+    .feedback-title {
+      font-weight: 900;
+      font-size: var(--subhead-size);
+    }
+    .fb-good .feedback-title { color: var(--positive); }
+    .fb-bad .feedback-title { color: var(--error); }
+    .feedback-work {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* 5 Booth Interaktif Section */
+    .booth-section {
+      margin-top: auto;
+      padding-top: var(--space-sm);
+      border-top: 2px dashed var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .booth-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .booth-section-head h2 {
+      margin: 0;
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+    }
+    .booth-alert-pill {
+      background: var(--warning-soft);
+      color: var(--warning);
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .booth-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .booth-mini-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      text-align: center;
+      transition: transform var(--dur-short) var(--ease-bounce), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .booth-mini-card.booth-highlight {
+      background: var(--warning-soft);
+      box-shadow: var(--shadow-pink);
+      transform: translateY(-2px);
+    }
+    .booth-mini-card.booth-done {
+      opacity: 0.68;
+      background: var(--surface-container-high);
+    }
+    .booth-icon-svg { width: 34px; height: 34px; }
+    .booth-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .booth-sub {
+      font-size: 0.625rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .btn-booth-play {
+      width: 100%;
+      min-height: 28px;
+      padding: 3px 6px;
+      border: none;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-booth-play:disabled {
+      background: var(--outline);
+      cursor: not-allowed;
+    }
+
+    /* Persistent Footer */
+    .game-footer {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 6px var(--space-lg);
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .footer-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* =====================================================================
+       MODALS (5 INTERACTIVE BOOTHS & COMPLETION CERTIFICATE)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-scrim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-pink-deep);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 900;
+      color: var(--on-surface);
+    }
+
+    .booth-stage {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      width: 100%;
+    }
+
+    .mini-tile-btn {
+      min-height: 76px;
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform var(--dur-short) var(--ease-bounce), background-color var(--dur-micro) var(--ease-out);
+    }
+    .mini-tile-btn:hover:not(:disabled) { transform: var(--pop-scale); box-shadow: var(--shadow-sky); }
+    .mini-tile-btn:disabled { opacity: 0.7; cursor: default; }
+
+    .ring-track {
+      width: 100%;
+      height: 54px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--outline);
+    }
+    .ring-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 38%;
+      width: 24%;
+      background: var(--positive-soft);
+      border-left: 2px dashed var(--positive);
+      border-right: 2px dashed var(--positive);
+    }
+    .ring-cursor {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 20px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      left: 0%;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 20px solid var(--primary);
+      z-index: 3;
+    }
+    #lucky-wheel-svg {
+      width: 200px;
+      height: 200px;
+      transition: transform 2s var(--ease-out);
+    }
+
+    .cert-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .cert-stat-tile {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      text-align: center;
+    }
+    .cert-stat-tile span {
+      display: block;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .cert-stat-tile strong {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .game-shell {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .game-workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(380px, 52dvh) auto;
+      }
+      .booth-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .difficulty-grid { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+      .booth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-card { padding: var(--space-lg); }
+      .game-header { padding: var(--space-sm); }
+      .game-workspace { padding: var(--space-sm); }
+      .camera-control-box { width: 100%; justify-content: space-between; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       SCREEN 1: SKRIN INTRO BERLOGO & UNSUR MATEMATIK
+       =================================================================== -->
+  <section id="screen-intro" class="intro-screen" aria-label="Skrin Pengenalan Istana Cartes">
+    <!-- Festive Cartesian Plane & Grid SVG Backdrop -->
+    <svg class="intro-cartes-bg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="cartesGridSmall" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+        </pattern>
+        <pattern id="cartesGridMajor" width="160" height="160" patternUnits="userSpaceOnUse">
+          <rect width="160" height="160" fill="url(#cartesGridSmall)"/>
+          <path d="M 160 0 L 0 0 0 160" fill="none" stroke="rgba(94,234,212,0.22)" stroke-width="1.6"/>
+        </pattern>
+        <radialGradient id="castleGlow" cx="50%" cy="48%" r="45%">
+          <stop offset="0%" stop-color="#c2207f" stop-opacity="0.38"/>
+          <stop offset="55%" stop-color="#0096cc" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#1c1038" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Grid & Ambient Radial Glow -->
+      <rect width="1200" height="720" fill="url(#cartesGridMajor)"/>
+      <rect width="1200" height="720" fill="url(#castleGlow)"/>
+
+      <!-- Festive Carnival Bunting Garlands at Top -->
+      <path d="M -20 42 Q 300 105 600 45 T 1220 42" fill="none" stroke="#ffd447" stroke-width="3" stroke-dasharray="6 4"/>
+      <polygon points="70,56 96,95 112,60" fill="#ff66b8"/>
+      <polygon points="150,68 176,108 192,72" fill="#38bdf8"/>
+      <polygon points="230,74 256,115 272,77" fill="#ffd447"/>
+      <polygon points="310,74 336,114 352,75" fill="#a3e635"/>
+      <polygon points="850,74 876,114 892,75" fill="#ff66b8"/>
+      <polygon points="930,74 956,115 972,72" fill="#ffd447"/>
+      <polygon points="1010,68 1036,108 1052,65" fill="#38bdf8"/>
+      <polygon points="1090,56 1116,95 1132,53" fill="#a3e635"/>
+
+      <!-- Paksi-x & Paksi-y -->
+      <g filter="url(#neonGlow)">
+        <!-- Paksi-x -->
+        <line x1="60" y1="360" x2="1140" y2="360" stroke="#5eead4" stroke-width="3.5"/>
+        <polygon points="1148,360 1130,351 1130,369" fill="#5eead4"/>
+        <polygon points="52,360 70,351 70,369" fill="#5eead4"/>
+        <text x="1115" y="344" fill="#5eead4" font-family="Space Mono, monospace" font-weight="700" font-size="22">x</text>
+
+        <!-- Paksi-y -->
+        <line x1="600" y1="45" x2="600" y2="685" stroke="#5eead4" stroke-width="3.5"/>
+        <polygon points="600,34 591,52 609,52" fill="#5eead4"/>
+        <polygon points="600,694 591,676 609,676" fill="#5eead4"/>
+        <text x="614" y="62" fill="#5eead4" font-family="Space Mono, monospace" font-weight="700" font-size="22">y</text>
+
+        <!-- Origin O(0,0) -->
+        <circle cx="600" cy="360" r="6" fill="#ffd447"/>
+        <text x="610" y="382" fill="#ffd447" font-family="Space Mono, monospace" font-weight="700" font-size="16">O(0,0)</text>
+
+        <!-- Axis Ticks -->
+        <g fill="rgba(255,255,255,0.75)" font-family="Space Mono, monospace" font-size="13" font-weight="700">
+          <line x1="280" y1="353" x2="280" y2="367" stroke="#5eead4" stroke-width="2"/><text x="270" y="385">-4</text>
+          <line x1="440" y1="353" x2="440" y2="367" stroke="#5eead4" stroke-width="2"/><text x="430" y="385">-2</text>
+          <line x1="760" y1="353" x2="760" y2="367" stroke="#5eead4" stroke-width="2"/><text x="755" y="385">2</text>
+          <line x1="920" y1="353" x2="920" y2="367" stroke="#5eead4" stroke-width="2"/><text x="915" y="385">4</text>
+          <line x1="1080" y1="353" x2="1080" y2="367" stroke="#5eead4" stroke-width="2"/><text x="1075" y="385">6</text>
+
+          <line x1="593" y1="200" x2="607" y2="200" stroke="#5eead4" stroke-width="2"/><text x="572" y="205">2</text>
+          <line x1="593" y1="520" x2="607" y2="520" stroke="#5eead4" stroke-width="2"/><text x="566" y="525">-2</text>
+        </g>
+
+        <!-- Dashed coordinate triangle & plotted points (x,y) -->
+        <path d="M 200 520 L 920 520 L 920 200 Z" fill="rgba(56,189,248,0.08)" stroke="#ffd447" stroke-width="2.5" stroke-dasharray="10 8"/>
+        <line x1="200" y1="360" x2="200" y2="520" stroke="#ff66b8" stroke-width="2" stroke-dasharray="5 5"/>
+        <line x1="920" y1="360" x2="920" y2="200" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 5"/>
+
+        <!-- Point A(4,2) -->
+        <circle cx="920" cy="200" r="10" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+        <rect x="934" y="176" width="96" height="32" rx="16" fill="rgba(28,16,56,0.88)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="948" y="197" fill="#38bdf8" font-family="Space Mono, monospace" font-weight="700" font-size="15">A(4, 2)</text>
+
+        <!-- Point B(-5,-2) -->
+        <circle cx="200" cy="520" r="10" fill="#ff66b8" stroke="#ffffff" stroke-width="3"/>
+        <rect x="86" y="534" width="112" height="32" rx="16" fill="rgba(28,16,56,0.88)" stroke="#ff66b8" stroke-width="2"/>
+        <text x="99" y="555" fill="#ff66b8" font-family="Space Mono, monospace" font-weight="700" font-size="15">B(-5,-2)</text>
+
+        <!-- Point P(-3, 3) -->
+        <circle cx="280" cy="140" r="9" fill="#a3e635" stroke="#ffffff" stroke-width="3"/>
+        <rect x="166" y="122" width="102" height="32" rx="16" fill="rgba(28,16,56,0.88)" stroke="#a3e635" stroke-width="2"/>
+        <text x="180" y="143" fill="#a3e635" font-family="Space Mono, monospace" font-weight="700" font-size="15">P(-3,3)</text>
+
+        <!-- Point Q(5, -3) -->
+        <circle cx="1000" cy="560" r="9" fill="#ffd447" stroke="#ffffff" stroke-width="3"/>
+        <rect x="1014" y="544" width="102" height="32" rx="16" fill="rgba(28,16,56,0.88)" stroke="#ffd447" stroke-width="2"/>
+        <text x="1028" y="565" fill="#ffd447" font-family="Space Mono, monospace" font-weight="700" font-size="15">Q(5,-3)</text>
+      </g>
+    </svg>
+
+    <!-- Glowing Floating Mathematical Symbols -->
+    <div class="floating-math-layer" aria-hidden="true">
+      <span class="math-glyph glyph-pink" style="top:14%; left:7%; font-size:2.4rem; animation-delay:0s;">(x, y)</span>
+      <span class="math-glyph glyph-cyan" style="top:20%; right:9%; font-size:2.3rem; animation-delay:0.8s;">√[(x₂−x₁)² + (y₂−y₁)²]</span>
+      <span class="math-glyph glyph-gold" style="top:68%; left:8%; font-size:2.6rem; animation-delay:1.4s;">∑</span>
+      <span class="math-glyph glyph-lime" style="top:76%; right:11%; font-size:2.4rem; animation-delay:2.1s;">π</span>
+      <span class="math-glyph glyph-cyan" style="top:42%; left:5%; font-size:2.1rem; animation-delay:1.1s;">M = ((x₁+x₂)/2, (y₁+y₂)/2)</span>
+      <span class="math-glyph glyph-pink" style="top:45%; right:6%; font-size:2.5rem; animation-delay:0.4s;">Δy / Δx</span>
+      <span class="math-glyph glyph-gold" style="top:12%; left:36%; font-size:2rem; animation-delay:1.9s;">+ × = ∠</span>
+      <span class="math-glyph glyph-lime" style="bottom:10%; left:32%; font-size:1.9rem; animation-delay:0.6s;">d = √(a² + b²)</span>
+    </div>
+
+    <!-- Center Hero Stage: Logo + MULA Button -->
+    <div class="intro-center-stage">
+      <div class="intro-pill-meta">
+        <span>DSKP Matematik Tingkatan 2 • Bab 7: Koordinat (Subtopik 7.1.4)</span>
+      </div>
+
+      <!-- Bespoke Floating/Pulsing Main Logo: ISTANA CARTES -->
+      <div class="intro-logo-wrap" role="img" aria-label="Logo Istana Cartes">
+        <svg viewBox="0 0 600 320" width="100%" height="auto">
+          <defs>
+            <linearGradient id="logoGoldGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff099"/>
+              <stop offset="50%" stop-color="#ffd447"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <linearGradient id="logoPinkGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff66b8"/>
+              <stop offset="100%" stop-color="#c2207f"/>
+            </linearGradient>
+            <linearGradient id="logoSkyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+            <linearGradient id="logoPurpleGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#7c52aa"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Floating Balloons Behind Castle -->
+          <line x1="125" y1="150" x2="95" y2="78" stroke="#ffd447" stroke-width="2.5"/>
+          <ellipse cx="92" cy="56" rx="22" ry="28" fill="url(#logoPinkGrad)" stroke="#ffffff" stroke-width="2.5"/>
+          <ellipse cx="85" cy="48" rx="6" ry="9" fill="rgba(255,255,255,0.45)"/>
+
+          <line x1="475" y1="150" x2="505" y2="78" stroke="#ffd447" stroke-width="2.5"/>
+          <ellipse cx="508" cy="56" rx="22" ry="28" fill="url(#logoSkyGrad)" stroke="#ffffff" stroke-width="2.5"/>
+          <ellipse cx="501" cy="48" rx="6" ry="9" fill="rgba(255,255,255,0.45)"/>
+
+          <line x1="300" y1="38" x2="300" y2="16" stroke="#ffd447" stroke-width="2.5"/>
+          <circle cx="300" cy="24" r="14" fill="url(#logoGoldGrad)" stroke="#ffffff" stroke-width="2.5"/>
+
+          <!-- Castle Base & Towers -->
+          <!-- Left Tower -->
+          <rect x="135" y="135" width="70" height="110" rx="8" fill="#ffffff" stroke="#2e1a28" stroke-width="4"/>
+          <polygon points="126,138 170,76 214,138" fill="url(#logoSkyGrad)" stroke="#2e1a28" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="170,76 198,64 170,54" fill="#ffd447" stroke="#2e1a28" stroke-width="2.5"/>
+          <rect x="158" y="160" width="24" height="34" rx="12" fill="#2e1a28"/>
+
+          <!-- Right Tower -->
+          <rect x="395" y="135" width="70" height="110" rx="8" fill="#ffffff" stroke="#2e1a28" stroke-width="4"/>
+          <polygon points="386,138 430,76 474,138" fill="url(#logoPurpleGrad)" stroke="#2e1a28" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="430,76 458,64 430,54" fill="#ff66b8" stroke="#2e1a28" stroke-width="2.5"/>
+          <rect x="418" y="160" width="24" height="34" rx="12" fill="#2e1a28"/>
+
+          <!-- Main Center Keep -->
+          <rect x="200" y="110" width="200" height="135" rx="12" fill="#fef7ff" stroke="#2e1a28" stroke-width="4"/>
+          <!-- Center Spire -->
+          <polygon points="240,112 300,32 360,112" fill="url(#logoPinkGrad)" stroke="#2e1a28" stroke-width="4" stroke-linejoin="round"/>
+
+          <!-- Cartesian Grid Medallion on Castle Center -->
+          <circle cx="300" cy="148" r="32" fill="#1c1038" stroke="#ffd447" stroke-width="4"/>
+          <line x1="274" y1="148" x2="326" y2="148" stroke="#5eead4" stroke-width="2.5"/>
+          <line x1="300" y1="122" x2="300" y2="174" stroke="#5eead4" stroke-width="2.5"/>
+          <circle cx="314" cy="136" r="5" fill="#ff66b8" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="288" cy="158" r="4.5" fill="#ffd447" stroke="#ffffff" stroke-width="1.5"/>
+
+          <!-- Grand Arch Gate -->
+          <path d="M 272 245 L 272 206 A 28 28 0 0 1 328 206 L 328 245 Z" fill="#2e1a28"/>
+
+          <!-- Main Title Banner Ribbon -->
+          <rect x="65" y="212" width="470" height="78" rx="39" fill="url(#logoGoldGrad)" stroke="#2e1a28" stroke-width="5"/>
+          <rect x="75" y="220" width="450" height="62" rx="31" fill="#ffffff"/>
+          <text x="300" y="264" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="900" font-size="48" letter-spacing="-1" fill="#c2207f">ISTANA CARTES</text>
+
+          <!-- Sparkle Stars -->
+          <path d="M 55 150 L 62 164 L 76 171 L 62 178 L 55 192 L 48 178 L 34 171 L 48 164 Z" fill="#ffd447"/>
+          <path d="M 545 142 L 550 153 L 561 158 L 550 163 L 545 174 L 540 163 L 529 158 L 540 153 Z" fill="#5eead4"/>
+        </svg>
+      </div>
+
+      <button type="button" id="btn-mula" class="btn btn-mula-hero" onclick="goToRegistration()">
+        <i data-lucide="sparkles"></i>
+        <span>MULA</span>
+      </button>
+
+      <button type="button" id="btn-resume-intro" class="btn btn-ghost hidden" onclick="resumeSavedGame()">
+        <i data-lucide="play-circle"></i>
+        <span>Teruskan Sesi Tersimpan</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SCREEN 2: SKRIN ISI BORANG MAKLUMAT MURID
+       =================================================================== -->
+  <section id="screen-form" class="form-screen hidden" aria-label="Borang Maklumat Murid">
+    <svg class="intro-cartes-bg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="cartesGridForm" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(94,234,212,0.14)" stroke-width="1.2"/>
+        </pattern>
+      </defs>
+      <rect width="1200" height="720" fill="url(#cartesGridForm)"/>
+    </svg>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <h1>Daftar ke <em>Istana Cartes</em></h1>
+        <p>Masukkan maklumat diri anda dan pilih aras kesukaran untuk memulakan pengembaraan karnival 3D.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="input-name">Nama Penuh</label>
+          <input type="text" id="input-name" class="field-input" placeholder="Contoh: Ahmad Danial bin Azman" autocomplete="name">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-class">Nama Kelas</label>
+          <input type="text" id="input-class" class="field-input" placeholder="Contoh: 2 Bestari">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-school">Nama Sekolah</label>
+          <input type="text" id="input-school" class="field-input" placeholder="Contoh: SMK Taman Melawati">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Pilih Aras Kesukaran (10 Soalan DSKP 7.1.4)</span>
+        <div class="difficulty-grid" role="radiogroup" aria-label="Aras Kesukaran">
+          <button type="button" class="diff-card selected" id="diff-mudah" onclick="selectDifficulty('mudah')">
+            <span class="diff-pts">+5 Mata / Soalan</span>
+            <span class="diff-title">Aras Mudah</span>
+            <span class="diff-meta">TP1 – TP2 • Asas Koordinat</span>
+          </button>
+          <button type="button" class="diff-card" id="diff-sederhana" onclick="selectDifficulty('sederhana')">
+            <span class="diff-pts">+8 Mata / Soalan</span>
+            <span class="diff-title">Aras Sederhana</span>
+            <span class="diff-meta">TP3 – TP4 • Jarak &amp; Titik Tengah</span>
+          </button>
+          <button type="button" class="diff-card" id="diff-sukar" onclick="selectDifficulty('sukar')">
+            <span class="diff-pts">+10 Mata / Soalan</span>
+            <span class="diff-title">Aras Sukar</span>
+            <span class="diff-meta">TP5 – TP6 • KBAT Penyelesaian Masalah</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="form-error" class="inline-error hidden" role="alert"></div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="backToIntro()">
+          <i data-lucide="arrow-left"></i>
+          <span>Kembali</span>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="startGameFromForm()">
+          <span>Masuk Karnival 3D</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SCREEN 3: PERMAINAN 3D KARNIVAL ISTANA CARTES
+       =================================================================== -->
+  <div id="screen-game" class="game-shell hidden">
+    <!-- Persistent HUD Header -->
+    <header class="game-header">
+      <div class="brand-cluster">
+        <span class="brand-pill">
+          <i data-lucide="castle"></i>
+          <span>ISTANA CARTES</span>
+        </span>
+        <span id="hud-student" class="student-badge">Murid</span>
+        <span id="hud-level" class="level-badge">Mudah (+5)</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-chip">
+          <i data-lucide="clock"></i>
+          <span>Masa Terekod:</span>
+          <strong id="hud-timer">00:00</strong>
+        </div>
+        <div class="hud-chip hud-score">
+          <i data-lucide="trophy"></i>
+          <span>Markah Terkumpul:</span>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="hud-chip">
+          <span>Progress Soalan:</span>
+          <strong id="hud-progress-text">1 / 10</strong>
+          <div class="progress-track" aria-hidden="true">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button type="button" id="btn-sound" class="btn btn-secondary btn-hud" onclick="toggleSound()">
+          <i data-lucide="volume-2"></i>
+          <span id="sound-label">Bunyi: ON</span>
+        </button>
+        <button type="button" id="btn-reset-session" class="btn btn-ghost btn-hud" onclick="handleResetSession(this)">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Mula Semula</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace: Left 3D Viewport + Right Question Panel -->
+    <main class="game-workspace">
+      <!-- LEFT: 3D Game Viewport -->
+      <div class="viewport-card" id="viewport-wrap">
+        <canvas id="game-canvas" aria-label="Dunia Karnival 3D Istana Cartes"></canvas>
+
+        <div class="viewport-hud-top">
+          <div class="vp-pill">
+            <i data-lucide="map-pin"></i>
+            <span id="vp-station-label">Hentian 1/10 • Menuju Istana Belon</span>
+          </div>
+
+          <div class="camera-control-box" aria-label="Kawalan Kamera 180 Darjah">
+            <label for="camera-yaw-slider">Kamera 180°:</label>
+            <button type="button" class="cam-mini-btn" onclick="setCameraYawDeg(-65)">Kiri</button>
+            <input type="range" id="camera-yaw-slider" class="camera-slider" min="-90" max="90" value="0" oninput="onCameraSliderInput(this.value)">
+            <button type="button" class="cam-mini-btn" onclick="setCameraYawDeg(0)">Tengah</button>
+            <button type="button" class="cam-mini-btn" onclick="setCameraYawDeg(65)">Kanan</button>
+          </div>
+        </div>
+
+        <div class="viewport-hud-bottom">
+          <div class="vp-pill">
+            <i data-lucide="move-horizontal"></i>
+            <span>Seret skrin 3D untuk pusing 180° • Klik papan dart A, B, C, D atau panel kanan</span>
+          </div>
+          <div id="dart-toast" class="dart-toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Question Panel & 5 Booths -->
+      <section class="question-panel" aria-label="Panel Soalan dan Booth Karnival">
+        <div class="q-meta-row">
+          <div class="q-badges">
+            <span id="q-tp-badge" class="tp-badge">TP1</span>
+            <span id="q-pts-badge" class="pts-badge">+5 Mata</span>
+            <span id="q-num-label" class="q-title-num">Soalan 1 daripada 10</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-hud" onclick="toggleHint()">
+            <i data-lucide="lightbulb"></i>
+            <span>Petunjuk</span>
+          </button>
+        </div>
+
+        <p id="q-text" class="q-question-text"></p>
+
+        <div id="q-diagram" class="q-diagram-box" aria-hidden="true"></div>
+
+        <div id="q-hint" class="hint-box hidden"></div>
+
+        <div id="q-options" class="options-grid">
+          <button type="button" class="opt-btn opt-a" id="opt-btn-0" onclick="throwDartAtOption(0)">
+            <span class="opt-letter">A</span>
+            <span id="opt-text-0"></span>
+          </button>
+          <button type="button" class="opt-btn opt-b" id="opt-btn-1" onclick="throwDartAtOption(1)">
+            <span class="opt-letter">B</span>
+            <span id="opt-text-1"></span>
+          </button>
+          <button type="button" class="opt-btn opt-c" id="opt-btn-2" onclick="throwDartAtOption(2)">
+            <span class="opt-letter">C</span>
+            <span id="opt-text-2"></span>
+          </button>
+          <button type="button" class="opt-btn opt-d" id="opt-btn-3" onclick="throwDartAtOption(3)">
+            <span class="opt-letter">D</span>
+            <span id="opt-text-3"></span>
+          </button>
+        </div>
+
+        <div id="q-feedback" class="feedback-card hidden">
+          <div id="fb-title" class="feedback-title"></div>
+          <div id="fb-work" class="feedback-work"></div>
+          <button type="button" id="btn-next-q" class="btn btn-primary" onclick="nextQuestion()">
+            <span>Soalan Seterusnya</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- 5 Interactive Carnival Booths (1 play per session) -->
+        <div class="booth-section">
+          <div class="booth-section-head">
+            <h2>5 Booth Karnival (Had 1x Main / Sesi)</h2>
+            <span id="booth-stop-badge" class="booth-alert-pill">Terbuka Sepanjang Sesi</span>
+          </div>
+          <div class="booth-grid" id="booth-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Footer -->
+    <footer class="game-footer">
+      <div class="footer-items">
+        <span>DSKP Matematik Tingkatan 2 • Bab 7: Koordinat (Subtopik 7.1.4)</span>
+        <span id="footer-accuracy">Ketepatan: 0 / 0</span>
+        <span id="footer-booth-bonus">Bonus Booth: +0 mata</span>
+      </div>
+      <span id="footer-castle-dist">Jarak ke Istana Belon: 100 m</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: BOOTH INTERAKTIF KARNIVAL
+       =================================================================== -->
+  <div id="modal-booth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="booth-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="booth-modal-title">Booth Karnival</h2>
+        <button type="button" class="btn btn-ghost btn-hud" onclick="closeBoothModal()">Tutup</button>
+      </div>
+      <p id="booth-modal-desc" style="margin:0; color:var(--on-surface-variant); font-weight:600;"></p>
+      <div id="booth-stage" class="booth-stage"></div>
+      <div id="booth-result-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+        <strong id="booth-result-text" style="color:var(--positive);"></strong>
+        <button type="button" class="btn btn-primary" onclick="closeBoothModal()">Sambung Permainan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: TAMAT ARAS & KETIBAAN DI ISTANA BELON
+       =================================================================== -->
+  <div id="modal-complete" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="complete-title">Tahniah! Tiba di Istana Belon!</h2>
+      </div>
+      <p id="complete-student-line" style="margin:0; font-weight:700; color:var(--on-surface-variant);"></p>
+
+      <div class="cert-stats-grid">
+        <div class="cert-stat-tile">
+          <span>Markah Terkumpul</span>
+          <strong id="cert-score">0</strong>
+        </div>
+        <div class="cert-stat-tile">
+          <span>Masa Terekod</span>
+          <strong id="cert-time">00:00</strong>
+        </div>
+        <div class="cert-stat-tile">
+          <span>Jawapan Betul</span>
+          <strong id="cert-accuracy">0 / 10</strong>
+        </div>
+        <div class="cert-stat-tile">
+          <span>Tahap Penguasaan</span>
+          <strong id="cert-tp">TP6</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); justify-content:space-between;">
+        <button type="button" class="btn btn-tertiary" onclick="downloadReport()">
+          <i data-lucide="download"></i>
+          <span>Muat Turun Slip (.txt)</span>
+        </button>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+          <button type="button" class="btn btn-secondary" onclick="switchDifficultyAndRestart('mudah')">Mudah</button>
+          <button type="button" class="btn btn-secondary" onclick="switchDifficultyAndRestart('sederhana')">Sederhana</button>
+          <button type="button" class="btn btn-primary" onclick="switchDifficultyAndRestart('sukar')">Sukar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* ===================================================================
+       1. BANK SOALAN DSKP MATEMATIK TINGKATAN 2 (BAB 7: KOORDINAT 7.1.4)
+       =================================================================== */
+    const LEVEL_META = {
+      mudah: { label: `Mudah`, pts: 5, badge: `Aras Mudah (+5 Mata)` },
+      sederhana: { label: `Sederhana`, pts: 8, badge: `Aras Sederhana (+8 Mata)` },
+      sukar: { label: `Sukar`, pts: 10, badge: `Aras Sukar (+10 Mata)` }
+    };
+
+    const QUESTION_BANK = {
+      mudah: [
+        {
+          tp: `TP1`,
+          q: `Titik P terletak pada paksi-x dan berjarak 4 unit ke kanan dari asalan O(0, 0). Apakah koordinat bagi titik P?`,
+          opts: [`(4, 0)`, `(0, 4)`, `(-4, 0)`, `(4, 4)`],
+          ans: 0,
+          hint: `Titik di atas paksi-x sentiasa mempunyai nilai koordinat-y = 0.`,
+          work: `4 unit ke kanan dari (0, 0) bermakna x = 4 dan y = 0. Maka P = (4, 0).`,
+          ptsPlot: [{ x: 0, y: 0, lbl: `O(0,0)`, c: `#604868` }, { x: 4, y: 0, lbl: `P(4,0)`, c: `#c2207f` }]
+        },
+        {
+          tp: `TP1`,
+          q: `Diberi koordinat Gerai Belon ialah B(-3, 5). Di sukuan manakah gerai tersebut berada?`,
+          opts: [`Sukuan I`, `Sukuan II`, `Sukuan III`, `Sukuan IV`],
+          ans: 1,
+          hint: `Sukuan II mempunyai nilai x negatif dan nilai y positif (-, +).`,
+          work: `Untuk B(-3, 5), x = -3 (kiri) dan y = 5 (atas). Maka B berada di Sukuan II.`,
+          ptsPlot: [{ x: -3, y: 5, lbl: `B(-3,5)`, c: `#0096cc` }]
+        },
+        {
+          tp: `TP2`,
+          q: `Apakah jarak mengufuk antara titik A(2, 3) dan titik B(7, 3) pada satah Cartes?`,
+          opts: [`3 unit`, `4 unit`, `5 unit`, `9 unit`],
+          ans: 2,
+          hint: `Kerana nilai y sama (y = 3), tolak nilai x yang lebih kecil daripada yang lebih besar.`,
+          work: `Jarak mengufuk = |7 − 2| = 5 unit.`,
+          ptsPlot: [{ x: 2, y: 3, lbl: `A(2,3)`, c: `#c2207f` }, { x: 7, y: 3, lbl: `B(7,3)`, c: `#0096cc` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP2`,
+          q: `Hitung jarak mencancang antara titik P(-1, -2) dan titik Q(-1, 6).`,
+          opts: [`4 unit`, `6 unit`, `7 unit`, `8 unit`],
+          ans: 3,
+          hint: `Kerana nilai x sama (x = -1), jarak mencancang ialah |y₂ − y₁|.`,
+          work: `Jarak mencancang = |6 − (−2)| = 6 + 2 = 8 unit.`,
+          ptsPlot: [{ x: -1, y: -2, lbl: `P(-1,-2)`, c: `#c2207f` }, { x: -1, y: 6, lbl: `Q(-1,6)`, c: `#7c52aa` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP2`,
+          q: `Pada peta karnival, Kaunter Tiket di (1, 4) dan Gerai Aiskrim di (7, 4). Cari koordinat titik tengah di antara kedua-duanya.`,
+          opts: [`(4, 4)`, `(3, 4)`, `(4, 2)`, `(8, 4)`],
+          ans: 0,
+          hint: `Titik tengah = ((x₁ + x₂) / 2, (y₁ + y₂) / 2).`,
+          work: `x = (1 + 7) / 2 = 4, y = (4 + 4) / 2 = 4. Titik tengah = (4, 4).`,
+          ptsPlot: [{ x: 1, y: 4, lbl: `(1,4)`, c: `#0096cc` }, { x: 7, y: 4, lbl: `(7,4)`, c: `#0096cc` }, { x: 4, y: 4, lbl: `M(4,4)`, c: `#c2207f` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP1`,
+          q: `Titik K(0, -5) terletak di atas paksi mana?`,
+          opts: [`Paksi-x positif`, `Paksi-x negatif`, `Paksi-y positif`, `Paksi-y negatif`],
+          ans: 3,
+          hint: `Apabila x = 0, titik berada pada paksi-y. Lihat tanda nilai y.`,
+          work: `x = 0 dan y = -5 (di bawah asalan), maka K(0, -5) berada pada Paksi-y negatif.`,
+          ptsPlot: [{ x: 0, y: -5, lbl: `K(0,-5)`, c: `#c2207f` }]
+        },
+        {
+          tp: `TP2`,
+          q: `Jarak antara dua lampu jalan di (x, 2) dan (9, 2) ialah 6 unit dengan x < 9. Apakah nilai x?`,
+          opts: [`2`, `3`, `4`, `15`],
+          ans: 1,
+          hint: `Gunakan 9 − x = 6 kerana x lebih kecil daripada 9.`,
+          work: `9 − x = 6, maka x = 9 − 6 = 3.`,
+          ptsPlot: [{ x: 3, y: 2, lbl: `(x,2)`, c: `#d96a00` }, { x: 9, y: 2, lbl: `(9,2)`, c: `#0096cc` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP2`,
+          q: `Cari titik tengah bagi garis yang menyambungkan titik R(-4, 2) dan S(-4, 10).`,
+          opts: [`(-4, 4)`, `(-4, 5)`, `(-4, 6)`, `(-4, 8)`],
+          ans: 2,
+          hint: `Nilai x kekal -4; puratakan nilai y = (2 + 10) / 2.`,
+          work: `Titik tengah = (-4, (2 + 10)/2) = (-4, 6).`,
+          ptsPlot: [{ x: -4, y: 2, lbl: `R(-4,2)`, c: `#0096cc` }, { x: -4, y: 10, lbl: `S(-4,10)`, c: `#0096cc` }, { x: -4, y: 6, lbl: `M(-4,6)`, c: `#c2207f` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP2`,
+          q: `Seorang murid berjalan dari M(1, 2) ke N(1, 7), kemudian ke P(5, 7). Berapakah jumlah jarak yang dilalui?`,
+          opts: [`7 unit`, `8 unit`, `9 unit`, `12 unit`],
+          ans: 2,
+          hint: `Tambahkan jarak mencancang MN dan jarak mengufuk NP.`,
+          work: `MN = |7 − 2| = 5 unit. NP = |5 − 1| = 4 unit. Jumlah = 5 + 4 = 9 unit.`,
+          ptsPlot: [{ x: 1, y: 2, lbl: `M(1,2)`, c: `#c2207f` }, { x: 1, y: 7, lbl: `N(1,7)`, c: `#7c52aa` }, { x: 5, y: 7, lbl: `P(5,7)`, c: `#0096cc` }],
+          line: [0, 1, 2]
+        },
+        {
+          tp: `TP2`,
+          q: `Jika 1 unit pada satah Cartes mewakili 10 m, berapakah jarak sebenar antara Pintu Masuk (2, 1) dan Istana Belon (2, 9)?`,
+          opts: [`80 m`, `70 m`, `90 m`, `100 m`],
+          ans: 0,
+          hint: `Cari jarak dalam unit dahulu, kemudian darab dengan 10 m.`,
+          work: `Jarak unit = |9 − 1| = 8 unit. Jarak sebenar = 8 × 10 m = 80 m.`,
+          ptsPlot: [{ x: 2, y: 1, lbl: `(2,1)`, c: `#0096cc` }, { x: 2, y: 9, lbl: `(2,9)`, c: `#c2207f` }],
+          line: [0, 1]
+        }
+      ],
+      sederhana: [
+        {
+          tp: `TP3`,
+          q: `Hitung jarak terus (garis lurus) antara titik A(1, 2) dan titik B(4, 6).`,
+          opts: [`5 unit`, `6 unit`, `7 unit`, `25 unit`],
+          ans: 0,
+          hint: `Gunakan formula jarak: d = √[(x₂ − x₁)² + (y₂ − y₁)²].`,
+          work: `d = √[(4 − 1)² + (6 − 2)²] = √(3² + 4²) = √(9 + 16) = √25 = 5 unit.`,
+          ptsPlot: [{ x: 1, y: 2, lbl: `A(1,2)`, c: `#c2207f` }, { x: 4, y: 6, lbl: `B(4,6)`, c: `#0096cc` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP3`,
+          q: `Cari koordinat titik tengah bagi tembereng garis yang menyambungkan P(-3, 4) dan Q(5, -2).`,
+          opts: [`(2, 1)`, `(1, 1)`, `(1, 2)`, `(4, 3)`],
+          ans: 1,
+          hint: `Gunakan ((x₁ + x₂)/2, (y₁ + y₂)/2) dengan berhati-hati pada tanda negatif.`,
+          work: `x = (-3 + 5)/2 = 2/2 = 1; y = (4 + (-2))/2 = 2/2 = 1. Maka M = (1, 1).`,
+          ptsPlot: [{ x: -3, y: 4, lbl: `P(-3,4)`, c: `#0096cc` }, { x: 5, y: -2, lbl: `Q(5,-2)`, c: `#0096cc` }, { x: 1, y: 1, lbl: `M(1,1)`, c: `#c2207f` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP3`,
+          q: `Cari jarak antara Gerai Ring Toss R(-2, 1) dan Menara Istana T(3, 13).`,
+          opts: [`11 unit`, `12 unit`, `13 unit`, `17 unit`],
+          ans: 2,
+          hint: `Δx = 3 − (−2) = 5 dan Δy = 13 − 1 = 12.`,
+          work: `d = √(5² + 12²) = √(25 + 144) = √169 = 13 unit.`,
+          ptsPlot: [{ x: -2, y: 1, lbl: `R(-2,1)`, c: `#c2207f` }, { x: 3, y: 13, lbl: `T(3,13)`, c: `#7c52aa` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP4`,
+          q: `Titik M(3, 5) ialah titik tengah bagi garis AB. Jika koordinat A ialah (1, 2), apakah koordinat B?`,
+          opts: [`(4, 7)`, `(2, 3)`, `(5, 8)`, `(6, 10)`],
+          ans: 2,
+          hint: `(1 + x)/2 = 3 dan (2 + y)/2 = 5.`,
+          work: `1 + x = 6 ⇒ x = 5; 2 + y = 10 ⇒ y = 8. Maka B = (5, 8).`,
+          ptsPlot: [{ x: 1, y: 2, lbl: `A(1,2)`, c: `#0096cc` }, { x: 3, y: 5, lbl: `M(3,5)`, c: `#d96a00` }, { x: 5, y: 8, lbl: `B(5,8)`, c: `#c2207f` }],
+          line: [0, 2]
+        },
+        {
+          tp: `TP3`,
+          q: `Sebuah segi empat tepat PQRS mempunyai bucu P(1, 1), Q(6, 1), R(6, 4) dan S(1, 4). Berapakah perimeter segi empat tepat ini?`,
+          opts: [`12 unit`, `15 unit`, `16 unit`, `18 unit`],
+          ans: 2,
+          hint: `Cari panjang PQ dan tinggi QR, kemudian hitung 2 × (panjang + lebar).`,
+          work: `Panjang = 6 − 1 = 5 unit, Lebar = 4 − 1 = 3 unit. Perimeter = 2(5 + 3) = 16 unit.`,
+          ptsPlot: [{ x: 1, y: 1, lbl: `P`, c: `#c2207f` }, { x: 6, y: 1, lbl: `Q`, c: `#c2207f` }, { x: 6, y: 4, lbl: `R`, c: `#c2207f` }, { x: 1, y: 4, lbl: `S`, c: `#c2207f` }],
+          line: [0, 1, 2, 3, 0]
+        },
+        {
+          tp: `TP4`,
+          q: `Diberi titik A(-4, -1) dan B(2, 7). Berapakah jarak antara titik A dan titik B?`,
+          opts: [`8 unit`, `10 unit`, `12 unit`, `14 unit`],
+          ans: 1,
+          hint: `Δx = 2 − (−4) = 6; Δy = 7 − (−1) = 8.`,
+          work: `d = √(6² + 8²) = √(36 + 64) = √100 = 10 unit.`,
+          ptsPlot: [{ x: -4, y: -1, lbl: `A(-4,-1)`, c: `#c2207f` }, { x: 2, y: 7, lbl: `B(2,7)`, c: `#0096cc` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP4`,
+          q: `Titik tengah bagi garis yang menyambungkan (2a, 6) dan (4, -2) ialah (5, 2). Cari nilai a.`,
+          opts: [`2`, `3`, `4`, `6`],
+          ans: 1,
+          hint: `Selesaikan persamaan koordinat-x: (2a + 4) / 2 = 5.`,
+          work: `(2a + 4)/2 = 5 ⇒ 2a + 4 = 10 ⇒ 2a = 6 ⇒ a = 3.`,
+          ptsPlot: [{ x: 4, y: -2, lbl: `(4,-2)`, c: `#0096cc` }, { x: 5, y: 2, lbl: `M(5,2)`, c: `#d96a00` }, { x: 6, y: 6, lbl: `(2a,6)`, c: `#c2207f` }],
+          line: [0, 2]
+        },
+        {
+          tp: `TP3`,
+          q: `Pada peta karnival (1 unit = 5 m), Roda Ferris di (0, 0) dan Rollercoaster di (8, 6). Berapakah jarak sebenar dalam meter?`,
+          opts: [`40 m`, `50 m`, `60 m`, `70 m`],
+          ans: 1,
+          hint: `Cari jarak unit dahulu menggunakan √(8² + 6²), kemudian darab 5 m.`,
+          work: `Jarak unit = √(64 + 36) = 10 unit. Jarak sebenar = 10 × 5 m = 50 m.`,
+          ptsPlot: [{ x: 0, y: 0, lbl: `(0,0)`, c: `#0096cc` }, { x: 8, y: 6, lbl: `(8,6)`, c: `#c2207f` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP4`,
+          q: `Segi tiga ABC mempunyai bucu A(1, 1), B(5, 1) dan C(1, 4). Berapakah luas segi tiga ABC?`,
+          opts: [`6 unit²`, `10 unit²`, `12 unit²`, `8 unit²`],
+          ans: 0,
+          hint: `Luas segi tiga = ½ × tapak × tinggi.`,
+          work: `Tapak AB = 5 − 1 = 4 unit, Tinggi AC = 4 − 1 = 3 unit. Luas = ½ × 4 × 3 = 6 unit².`,
+          ptsPlot: [{ x: 1, y: 1, lbl: `A`, c: `#c2207f` }, { x: 5, y: 1, lbl: `B`, c: `#0096cc` }, { x: 1, y: 4, lbl: `C`, c: `#7c52aa` }],
+          line: [0, 1, 2, 0]
+        },
+        {
+          tp: `TP4`,
+          q: `Titik K(0, 4), L(3, 0) dan M(6, 4) membentuk sebuah segi tiga sama kaki. Berapakah jumlah panjang sisi KL + LM?`,
+          opts: [`8 unit`, `10 unit`, `12 unit`, `14 unit`],
+          ans: 1,
+          hint: `Hitung panjang KL = √(3² + 4²), dan perhatikan simetri LM.`,
+          work: `KL = √(3² + 4²) = 5 unit. LM = √(3² + 4²) = 5 unit. KL + LM = 5 + 5 = 10 unit.`,
+          ptsPlot: [{ x: 0, y: 4, lbl: `K(0,4)`, c: `#c2207f` }, { x: 3, y: 0, lbl: `L(3,0)`, c: `#d96a00` }, { x: 6, y: 4, lbl: `M(6,4)`, c: `#0096cc` }],
+          line: [0, 1, 2]
+        }
+      ],
+      sukar: [
+        {
+          tp: `TP5`,
+          q: `Jarak antara titik P(2, k) dan Q(10, 9) ialah 10 unit dengan k < 9. Apakah nilai k?`,
+          opts: [`2`, `3`, `4`, `5`],
+          ans: 1,
+          hint: `Gunakan (10 − 2)² + (9 − k)² = 10².`,
+          work: `8² + (9 − k)² = 100 ⇒ 64 + (9 − k)² = 100 ⇒ (9 − k)² = 36 ⇒ 9 − k = 6 ⇒ k = 3.`,
+          ptsPlot: [{ x: 2, y: 3, lbl: `P(2,k)`, c: `#c2207f` }, { x: 10, y: 9, lbl: `Q(10,9)`, c: `#0096cc` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP5`,
+          q: `Tiga bucu sebuah segi empat selari ABCD ialah A(1, 2), B(5, 2) dan C(7, 5). Apakah koordinat bucu D?`,
+          opts: [`(2, 5)`, `(3, 5)`, `(3, 4)`, `(4, 5)`],
+          ans: 1,
+          hint: `Dalam segi empat selari, anjakan dari B ke A sama dengan anjakan dari C ke D.`,
+          work: `D = A + C − B = (1 + 7 − 5, 2 + 5 − 2) = (3, 5).`,
+          ptsPlot: [{ x: 1, y: 2, lbl: `A`, c: `#0096cc` }, { x: 5, y: 2, lbl: `B`, c: `#0096cc` }, { x: 7, y: 5, lbl: `C`, c: `#0096cc` }, { x: 3, y: 5, lbl: `D?`, c: `#c2207f` }],
+          line: [0, 1, 2, 3, 0]
+        },
+        {
+          tp: `TP5`,
+          q: `Sebuah bulatan berpusat di O(2, -1) melalui titik P(10, 14). Berapakah jejari bulatan tersebut?`,
+          opts: [`15 unit`, `16 unit`, `17 unit`, `19 unit`],
+          ans: 2,
+          hint: `Jejari bulatan ialah jarak dari pusat O ke titik P.`,
+          work: `r = √[(10 − 2)² + (14 − (−1))²] = √(8² + 15²) = √(64 + 225) = √289 = 17 unit.`,
+          ptsPlot: [{ x: 2, y: -1, lbl: `O(2,-1)`, c: `#d96a00` }, { x: 10, y: 14, lbl: `P(10,14)`, c: `#c2207f` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP6`,
+          q: `Pada peta (1 unit = 20 m), Ali berjalan terus dari P(-3, 2) melalui titik tengah M ke Q(9, 7). Berapakah jumlah jarak sebenar perjalanan Ali?`,
+          opts: [`240 m`, `260 m`, `280 m`, `300 m`],
+          ans: 1,
+          hint: `Oleh sebab M berada di atas garis lurus PQ, jumlah jarak PM + MQ = jarak PQ.`,
+          work: `PQ = √[(9 − (−3))² + (7 − 2)²] = √(12² + 5²) = 13 unit. Jarak sebenar = 13 × 20 m = 260 m.`,
+          ptsPlot: [{ x: -3, y: 2, lbl: `P(-3,2)`, c: `#c2207f` }, { x: 3, y: 4.5, lbl: `M`, c: `#d96a00` }, { x: 9, y: 7, lbl: `Q(9,7)`, c: `#0096cc` }],
+          line: [0, 2]
+        },
+        {
+          tp: `TP5`,
+          q: `Titik tengah bagi garis RS ialah M(4, -2). Jika R(2p, 3) dan S(6, q), cari nilai p + q.`,
+          opts: [`-8`, `-6`, `-4`, `8`],
+          ans: 1,
+          hint: `Cari p daripada (2p + 6)/2 = 4, dan q daripada (3 + q)/2 = -2.`,
+          work: `(2p + 6)/2 = 4 ⇒ p = 1. (3 + q)/2 = -2 ⇒ q = -7. Maka p + q = 1 + (-7) = -6.`,
+          ptsPlot: [{ x: 2, y: 3, lbl: `R(2p,3)`, c: `#0096cc` }, { x: 4, y: -2, lbl: `M(4,-2)`, c: `#d96a00` }, { x: 6, y: -7, lbl: `S(6,q)`, c: `#c2207f` }],
+          line: [0, 2]
+        },
+        {
+          tp: `TP6`,
+          q: `Bucu-bucu rombus PQRS ialah P(0, 6), Q(8, 0), R(0, -6) dan S(-8, 0). Hitung perimeter rombus PQRS.`,
+          opts: [`28 unit`, `32 unit`, `40 unit`, `48 unit`],
+          ans: 2,
+          hint: `Semua 4 sisi rombus sama panjang. Cari panjang satu sisi PQ dahulu.`,
+          work: `PQ = √(8² + 6²) = 10 unit. Perimeter = 4 × 10 = 40 unit.`,
+          ptsPlot: [{ x: 0, y: 6, lbl: `P(0,6)`, c: `#c2207f` }, { x: 8, y: 0, lbl: `Q(8,0)`, c: `#0096cc` }, { x: 0, y: -6, lbl: `R(0,-6)`, c: `#c2207f` }, { x: -8, y: 0, lbl: `S(-8,0)`, c: `#0096cc` }],
+          line: [0, 1, 2, 3, 0]
+        },
+        {
+          tp: `TP6`,
+          q: `Berapakah luas bagi rombus PQRS yang mempunyai bucu P(0, 6), Q(8, 0), R(0, -6) dan S(-8, 0)?`,
+          opts: [`48 unit²`, `80 unit²`, `96 unit²`, `192 unit²`],
+          ans: 2,
+          hint: `Luas rombus = ½ × pepenjuru₁ × pepenjuru₂.`,
+          work: `PR = 6 − (−6) = 12 unit; SQ = 8 − (−8) = 16 unit. Luas = ½ × 12 × 16 = 96 unit².`,
+          ptsPlot: [{ x: 0, y: 6, lbl: `P`, c: `#c2207f` }, { x: 8, y: 0, lbl: `Q`, c: `#0096cc` }, { x: 0, y: -6, lbl: `R`, c: `#c2207f` }, { x: -8, y: 0, lbl: `S`, c: `#0096cc` }],
+          line: [0, 1, 2, 3, 0]
+        },
+        {
+          tp: `TP5`,
+          q: `Titik A(-1, 2), B(7, 2) dan C(3, k) membentuk segi tiga sama kaki dengan AC = BC = 5 unit dan k > 2. Cari nilai k.`,
+          opts: [`4`, `5`, `6`, `7`],
+          ans: 1,
+          hint: `Untuk AC = 5, (3 − (−1))² + (k − 2)² = 5².`,
+          work: `4² + (k − 2)² = 25 ⇒ (k − 2)² = 9 ⇒ k − 2 = 3 ⇒ k = 5.`,
+          ptsPlot: [{ x: -1, y: 2, lbl: `A(-1,2)`, c: `#0096cc` }, { x: 7, y: 2, lbl: `B(7,2)`, c: `#0096cc` }, { x: 3, y: 5, lbl: `C(3,k)`, c: `#c2207f` }],
+          line: [0, 1, 2, 0]
+        },
+        {
+          tp: `TP6`,
+          q: `Sebuah dron terbang terus dari Menara A(1, 3) ke Menara B(13, 8) pada kelajuan 2 unit/saat. Berapa saat masa diambil?`,
+          opts: [`5.5 saat`, `6.0 saat`, `6.5 saat`, `7.5 saat`],
+          ans: 2,
+          hint: `Cari jarak AB dalam unit dahulu, kemudian bahagi dengan kelajuan 2 unit/saat.`,
+          work: `AB = √[(13 − 1)² + (8 − 3)²] = √(12² + 5²) = 13 unit. Masa = 13 / 2 = 6.5 saat.`,
+          ptsPlot: [{ x: 1, y: 3, lbl: `A(1,3)`, c: `#c2207f` }, { x: 13, y: 8, lbl: `B(13,8)`, c: `#0096cc` }],
+          line: [0, 1]
+        },
+        {
+          tp: `TP6`,
+          q: `Pada peta Istana Cartes (1 unit = 5 m), Gerai A di (2, 1) dan Gerai B di (10, 7). Lampu dipasang di titik tengah M. Cari jarak sebenar dari A ke M.`,
+          opts: [`20 m`, `25 m`, `30 m`, `50 m`],
+          ans: 1,
+          hint: `Jarak AM ialah separuh daripada jarak AB. Tukar unit ke meter (× 5 m).`,
+          work: `AB = √(8² + 6²) = 10 unit. AM = 10 / 2 = 5 unit. Jarak sebenar = 5 × 5 m = 25 m.`,
+          ptsPlot: [{ x: 2, y: 1, lbl: `A(2,1)`, c: `#0096cc` }, { x: 6, y: 4, lbl: `M`, c: `#d96a00` }, { x: 10, y: 7, lbl: `B(10,7)`, c: `#0096cc` }],
+          line: [0, 2]
+        }
+      ]
+    };
+
+    const BOOTHS = [
+      { id: `ring_toss`, name: `Ring Toss`, malay: `Lempar Gelang`, stopIdx: 1, color: `#c2207f` },
+      { id: `balloon_pop`, name: `Balloon Pop`, malay: `Letup Belon`, stopIdx: 3, color: `#0096cc` },
+      { id: `duck_fishing`, name: `Duck Fishing`, malay: `Pancing Itik`, stopIdx: 5, color: `#d96a00` },
+      { id: `lucky_spin`, name: `Lucky Spin`, malay: `Roda Bertuah`, stopIdx: 7, color: `#7c52aa` },
+      { id: `ticket_booth`, name: `Ticket Booth`, malay: `Kaunter Tiket`, stopIdx: 9, color: `#15803d` }
+    ];
+
+    /* ===================================================================
+       2. GLOBAL STATE & AUDIO SYNTHESIS
+       =================================================================== */
+    const state = {
+      screen: `intro`,
+      player: { name: ``, className: ``, school: `` },
+      difficulty: `mudah`,
+      qIndex: 0,
+      score: 0,
+      boothBonus: 0,
+      correctCount: 0,
+      elapsedSec: 0,
+      soundOn: true,
+      answeredCurrent: false,
+      isThrowing: false,
+      hintOpen: false,
+      playedBooths: [],
+      sessionComplete: false
+    };
+
+    let timerHandle = null;
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === `suspended`) {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type, gainVal, delaySec) {
+      if (!state.soundOn) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + (delaySec || 0);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || `sine`;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal || 0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSfxThrow() {
+      playTone(420, 0.12, `triangle`, 0.1, 0);
+      playTone(680, 0.14, `sine`, 0.08, 0.06);
+    }
+    function playSfxCorrect() {
+      playTone(523.25, 0.15, `triangle`, 0.14, 0);
+      playTone(659.25, 0.15, `triangle`, 0.14, 0.09);
+      playTone(783.99, 0.18, `triangle`, 0.15, 0.18);
+      playTone(1046.5, 0.35, `sine`, 0.16, 0.27);
+    }
+    function playSfxWrong() {
+      playTone(300, 0.18, `sawtooth`, 0.08, 0);
+      playTone(210, 0.28, `sawtooth`, 0.08, 0.14);
+    }
+    function playSfxClick() {
+      playTone(560, 0.07, `sine`, 0.08, 0);
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      const lbl = document.getElementById(`sound-label`);
+      const btn = document.getElementById(`btn-sound`);
+      if (lbl) lbl.textContent = state.soundOn ? `Bunyi: ON` : `Bunyi: OFF`;
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${state.soundOn ? `volume-2` : `volume-x`}"></i><span id="sound-label">${state.soundOn ? `Bunyi: ON` : `Bunyi: OFF`}</span>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+      if (state.soundOn) playSfxClick();
+      saveState();
+    }
+
+    /* ===================================================================
+       3. STATE PERSISTENCE (notebookAppApi)
+       =================================================================== */
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            player: state.player,
+            difficulty: state.difficulty,
+            qIndex: state.qIndex,
+            score: state.score,
+            boothBonus: state.boothBonus,
+            correctCount: state.correctCount,
+            elapsedSec: state.elapsedSec,
+            soundOn: state.soundOn,
+            playedBooths: state.playedBooths,
+            sessionComplete: state.sessionComplete
+          });
+        }
+      } catch (e) {}
+    }
+
+    async function loadSavedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.player && saved.player.name) {
+            Object.assign(state.player, saved.player);
+            if (saved.difficulty && LEVEL_META[saved.difficulty]) state.difficulty = saved.difficulty;
+            state.qIndex = Number(saved.qIndex) || 0;
+            state.score = Number(saved.score) || 0;
+            state.boothBonus = Number(saved.boothBonus) || 0;
+            state.correctCount = Number(saved.correctCount) || 0;
+            state.elapsedSec = Number(saved.elapsedSec) || 0;
+            state.soundOn = saved.soundOn !== false;
+            state.playedBooths = Array.isArray(saved.playedBooths) ? saved.playedBooths : [];
+            state.sessionComplete = Boolean(saved.sessionComplete);
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    /* ===================================================================
+       4. NAVIGATION & FORM LOGIC
+       =================================================================== */
+    function showScreen(name) {
+      state.screen = name;
+      const sIntro = document.getElementById(`screen-intro`);
+      const sForm = document.getElementById(`screen-form`);
+      const sGame = document.getElementById(`screen-game`);
+      if (sIntro) sIntro.classList.toggle(`hidden`, name !== `intro`);
+      if (sForm) sForm.classList.toggle(`hidden`, name !== `form`);
+      if (sGame) sGame.classList.toggle(`hidden`, name !== `game`);
+      if (name === `game`) {
+        initThreeIfNeeded();
+        onWindowResize();
+        startTimer();
+      } else {
+        stopTimer();
+      }
+    }
+
+    function goToRegistration() {
+      playSfxClick();
+      const inName = document.getElementById(`input-name`);
+      const inClass = document.getElementById(`input-class`);
+      const inSchool = document.getElementById(`input-school`);
+      if (inName && state.player.name) inName.value = state.player.name;
+      if (inClass && state.player.className) inClass.value = state.player.className;
+      if (inSchool && state.player.school) inSchool.value = state.player.school;
+      selectDifficulty(state.difficulty);
+      showScreen(`form`);
+    }
+
+    function backToIntro() {
+      playSfxClick();
+      showScreen(`intro`);
+    }
+
+    function selectDifficulty(level) {
+      if (!LEVEL_META[level]) return;
+      state.difficulty = level;
+      [`mudah`, `sederhana`, `sukar`].forEach((lv) => {
+        const el = document.getElementById(`diff-${lv}`);
+        if (el) el.classList.toggle(`selected`, lv === level);
+      });
+    }
+
+    function startGameFromForm() {
+      const inName = document.getElementById(`input-name`);
+      const inClass = document.getElementById(`input-class`);
+      const inSchool = document.getElementById(`input-school`);
+      const errBox = document.getElementById(`form-error`);
+
+      const name = inName ? inName.value.trim() : ``;
+      const cls = inClass ? inClass.value.trim() : ``;
+      const school = inSchool ? inSchool.value.trim() : ``;
+
+      if (!name || !cls || !school) {
+        if (errBox) {
+          errBox.textContent = `Sila lengkapkan Nama Penuh, Nama Kelas, dan Nama Sekolah sebelum meneruskan.`;
+          errBox.classList.remove(`hidden`);
+        }
+        playSfxWrong();
+        return;
+      }
+
+      if (errBox) errBox.classList.add(`hidden`);
+      state.player = { name, className: cls, school };
+      state.qIndex = 0;
+      state.score = 0;
+      state.boothBonus = 0;
+      state.correctCount = 0;
+      state.elapsedSec = 0;
+      state.answeredCurrent = false;
+      state.isThrowing = false;
+      state.playedBooths = [];
+      state.sessionComplete = false;
+
+      playSfxClick();
+      enterGameScreen();
+      saveState();
+    }
+
+    function resumeSavedGame() {
+      playSfxClick();
+      if (state.qIndex >= 10) state.qIndex = 9;
+      enterGameScreen();
+    }
+
+    function enterGameScreen() {
+      showScreen(`game`);
+      updateHudHeader();
+      renderBoothCards();
+      renderCurrentQuestion();
+      if (threeReady) {
+        syncPlayerToQuestionStop(state.qIndex, true);
+        updateDartboardLabelsForQuestion();
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerHandle = setInterval(() => {
+        if (!state.sessionComplete && state.screen === `game`) {
+          state.elapsedSec += 1;
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, `0`)}:${String(s).padStart(2, `0`)}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById(`hud-timer`);
+      if (el) el.textContent = formatTime(state.elapsedSec);
+    }
+
+    function updateHudHeader() {
+      const stEl = document.getElementById(`hud-student`);
+      const lvEl = document.getElementById(`hud-level`);
+      const scEl = document.getElementById(`hud-score`);
+      const prTxt = document.getElementById(`hud-progress-text`);
+      const prFill = document.getElementById(`hud-progress-fill`);
+      const fAcc = document.getElementById(`footer-accuracy`);
+      const fBooth = document.getElementById(`footer-booth-bonus`);
+      const fDist = document.getElementById(`footer-castle-dist`);
+      const vpLbl = document.getElementById(`vp-station-label`);
+
+      if (stEl) stEl.textContent = `${state.player.name} • ${state.player.className} • ${state.player.school}`;
+      if (lvEl) lvEl.textContent = LEVEL_META[state.difficulty].badge;
+      if (scEl) scEl.textContent = String(state.score);
+      const curNum = Math.min(state.qIndex + 1, 10);
+      if (prTxt) prTxt.textContent = `${curNum} / 10`;
+      if (prFill) prFill.style.width = `${(curNum / 10) * 100}%`;
+      if (vpLbl) vpLbl.textContent = `Hentian ${curNum}/10 • Menuju Istana Belon`;
+
+      const answeredTotal = state.qIndex + (state.answeredCurrent ? 1 : 0);
+      if (fAcc) fAcc.textContent = `Ketepatan: ${state.correctCount} / ${answeredTotal}`;
+      if (fBooth) fBooth.textContent = `Bonus Booth: +${state.boothBonus} mata`;
+      const remDist = Math.max(0, (10 - state.qIndex - (state.answeredCurrent ? 1 : 0)) * 10);
+      if (fDist) fDist.textContent = `Jarak ke Istana Belon: ${remDist} m`;
+      updateTimerDisplay();
+    }
+
+    function handleResetSession(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-circle"></i><span>Tekan Lagi</span>`;
+        if (window.lucide) window.lucide.createIcons();
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw"></i><span>Mula Semula</span>`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }, 3000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw"></i><span>Mula Semula</span>`;
+      if (window.lucide) window.lucide.createIcons();
+      switchDifficultyAndRestart(state.difficulty);
+    }
+
+    function switchDifficultyAndRestart(level) {
+      const modal = document.getElementById(`modal-complete`);
+      if (modal) modal.classList.add(`hidden`);
+      state.difficulty = level;
+      state.qIndex = 0;
+      state.score = 0;
+      state.boothBonus = 0;
+      state.correctCount = 0;
+      state.elapsedSec = 0;
+      state.answeredCurrent = false;
+      state.isThrowing = false;
+      state.playedBooths = [];
+      state.sessionComplete = false;
+      enterGameScreen();
+      saveState();
+    }
+
+    /* ===================================================================
+       5. QUESTION RENDERING & SVG CARTESIAN PLANE DIAGRAM
+       =================================================================== */
+    function getCurrentQuestion() {
+      const list = QUESTION_BANK[state.difficulty];
+      return list[Math.min(state.qIndex, list.length - 1)];
+    }
+
+    function buildQuestionDiagramSVG(q) {
+      const pts = q.ptsPlot || [];
+      let minX = -5, maxX = 10, minY = -5, maxY = 10;
+      pts.forEach((p) => {
+        if (p.x < minX) minX = p.x - 2;
+        if (p.x > maxX) maxX = p.x + 2;
+        if (p.y < minY) minY = p.y - 2;
+        if (p.y > maxY) maxY = p.y + 2;
+      });
+      const W = 280, H = 190, pad = 24;
+      const sx = (x) => pad + ((x - minX) / (maxX - minX)) * (W - 2 * pad);
+      const sy = (y) => H - pad - ((y - minY) / (maxY - minY)) * (H - 2 * pad);
+
+      let gridLines = ``;
+      const stepX = (maxX - minX) > 14 ? 2 : 1;
+      for (let gx = Math.ceil(minX); gx <= Math.floor(maxX); gx += stepX) {
+        const px = sx(gx).toFixed(1);
+        gridLines += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" stroke="#dcc8e0" stroke-width="0.8"/>`;
+      }
+      const stepY = (maxY - minY) > 14 ? 2 : 1;
+      for (let gy = Math.ceil(minY); gy <= Math.floor(maxY); gy += stepY) {
+        const py = sy(gy).toFixed(1);
+        gridLines += `<line x1="${pad}" y1="${py}" x2="${W - pad}" y2="${py}" stroke="#dcc8e0" stroke-width="0.8"/>`;
+      }
+
+      const ox = sx(0).toFixed(1);
+      const oy = sy(0).toFixed(1);
+      let axes = ``;
+      if (minY <= 0 && maxY >= 0) {
+        axes += `<line x1="${pad - 6}" y1="${oy}" x2="${W - pad + 8}" y2="${oy}" stroke="#604868" stroke-width="1.8"/>`;
+        axes += `<text x="${W - pad + 10}" y="${Number(oy) + 4}" font-size="10" font-weight="700" fill="#604868">x</text>`;
+      }
+      if (minX <= 0 && maxX >= 0) {
+        axes += `<line x1="${ox}" y1="${H - pad + 6}" x2="${ox}" y2="${pad - 8}" stroke="#604868" stroke-width="1.8"/>`;
+        axes += `<text x="${Number(ox) + 4}" y="${pad - 6}" font-size="10" font-weight="700" fill="#604868">y</text>`;
+      }
+
+      let poly = ``;
+      if (q.line && q.line.length >= 2) {
+        const dStr = q.line.map((idx, i) => {
+          const p = pts[idx];
+          return `${i === 0 ? `M` : `L`} ${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`;
+        }).join(` `);
+        poly = `<path d="${dStr}" fill="rgba(0,150,204,0.1)" stroke="#0096cc" stroke-width="2" stroke-dasharray="4 3"/>`;
+      }
+
+      let dots = ``;
+      pts.forEach((p) => {
+        const px = sx(p.x).toFixed(1);
+        const py = sy(p.y).toFixed(1);
+        const labelX = Number(px) > W - 64 ? Number(px) - 36 : Number(px) + 7;
+        const labelY = Number(py) < 28 ? Number(py) + 14 : Number(py) - 7;
+        dots += `<circle cx="${px}" cy="${py}" r="4.5" fill="${p.c}" stroke="#ffffff" stroke-width="1.5"/>`;
+        dots += `<text x="${labelX}" y="${labelY}" font-size="10" font-family="Space Mono, monospace" font-weight="700" fill="#2e1a28">${p.lbl}</text>`;
+      });
+
+      return `<svg viewBox="0 0 ${W} ${H}">${gridLines}${axes}${poly}${dots}</svg>`;
+    }
+
+    function renderCurrentQuestion() {
+      const q = getCurrentQuestion();
+      const meta = LEVEL_META[state.difficulty];
+      state.answeredCurrent = false;
+      state.hintOpen = false;
+
+      const tpEl = document.getElementById(`q-tp-badge`);
+      const ptsEl = document.getElementById(`q-pts-badge`);
+      const numEl = document.getElementById(`q-num-label`);
+      const textEl = document.getElementById(`q-text`);
+      const diagEl = document.getElementById(`q-diagram`);
+      const hintEl = document.getElementById(`q-hint`);
+      const fbEl = document.getElementById(`q-feedback`);
+
+      if (tpEl) tpEl.textContent = q.tp;
+      if (ptsEl) ptsEl.textContent = `+${meta.pts} Mata`;
+      if (numEl) numEl.textContent = `Soalan ${state.qIndex + 1} daripada 10`;
+      if (textEl) textEl.textContent = q.q;
+      if (diagEl) diagEl.innerHTML = buildQuestionDiagramSVG(q);
+      if (hintEl) {
+        hintEl.textContent = `Petunjuk: ${q.hint}`;
+        hintEl.classList.add(`hidden`);
+      }
+      if (fbEl) fbEl.classList.add(`hidden`);
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`opt-btn-${i}`);
+        const txt = document.getElementById(`opt-text-${i}`);
+        if (txt) txt.textContent = q.opts[i];
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove(`is-correct`, `is-wrong`);
+        }
+      }
+
+      renderBoothCards();
+      updateHudHeader();
+      if (threeReady) updateDartboardLabelsForQuestion();
+    }
+
+    function toggleHint() {
+      playSfxClick();
+      state.hintOpen = !state.hintOpen;
+      const el = document.getElementById(`q-hint`);
+      if (el) el.classList.toggle(`hidden`, !state.hintOpen);
+    }
+
+    function throwDartAtOption(optIdx) {
+      if (state.answeredCurrent || state.isThrowing || state.sessionComplete) return;
+      state.isThrowing = true;
+
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`opt-btn-${i}`);
+        if (b) b.disabled = true;
+      }
+
+      playSfxThrow();
+
+      if (threeReady) {
+        launchThreeDart(optIdx, () => finishAnswerEvaluation(optIdx));
+      } else {
+        setTimeout(() => finishAnswerEvaluation(optIdx), 450);
+      }
+    }
+
+    function finishAnswerEvaluation(optIdx) {
+      state.isThrowing = false;
+      state.answeredCurrent = true;
+      const q = getCurrentQuestion();
+      const meta = LEVEL_META[state.difficulty];
+      const isRight = optIdx === q.ans;
+
+      const chosenBtn = document.getElementById(`opt-btn-${optIdx}`);
+      const correctBtn = document.getElementById(`opt-btn-${q.ans}`);
+      if (isRight) {
+        if (chosenBtn) chosenBtn.classList.add(`is-correct`);
+        state.score += meta.pts;
+        state.correctCount += 1;
+        playSfxCorrect();
+        showDartToast(`TEPAT! +${meta.pts} Mata!`, true);
+        if (threeReady) triggerCelebrationFireworks();
+      } else {
+        if (chosenBtn) chosenBtn.classList.add(`is-wrong`);
+        if (correctBtn) correctBtn.classList.add(`is-correct`);
+        playSfxWrong();
+        showDartToast(`Kurang tepat! Jawapan: ${[`A`, `B`, `C`, `D`][q.ans]}`, false);
+      }
+
+      const fbEl = document.getElementById(`q-feedback`);
+      const fbTitle = document.getElementById(`fb-title`);
+      const fbWork = document.getElementById(`fb-work`);
+      const nextBtn = document.getElementById(`btn-next-q`);
+
+      if (fbEl) {
+        fbEl.classList.remove(`hidden`, `fb-good`, `fb-bad`);
+        fbEl.classList.add(isRight ? `fb-good` : `fb-bad`);
+      }
+      if (fbTitle) {
+        fbTitle.textContent = isRight
+          ? `Syabas! Balingan Tepat ke Sasaran ${[`A`, `B`, `C`, `D`][optIdx]} (+${meta.pts} mata)`
+          : `Jawapan Sebenar ialah ${[`A`, `B`, `C`, `D`][q.ans]}: ${q.opts[q.ans]}`;
+      }
+      if (fbWork) fbWork.textContent = `Jalan Kerja: ${q.work}`;
+      if (nextBtn) {
+        nextBtn.innerHTML = state.qIndex === 9
+          ? `<span>Masuk Istana Belon!</span><i data-lucide="crown"></i>`
+          : `<span>Soalan Seterusnya</span><i data-lucide="arrow-right"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      updateHudHeader();
+      saveState();
+    }
+
+    function showDartToast(msg, isGood) {
+      const t = document.getElementById(`dart-toast`);
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove(`toast-good`, `toast-bad`);
+      t.classList.add(isGood ? `toast-good` : `toast-bad`, `show`);
+      setTimeout(() => {
+        t.classList.remove(`show`);
+      }, 2400);
+    }
+
+    function nextQuestion() {
+      playSfxClick();
+      if (state.qIndex < 9) {
+        state.qIndex += 1;
+        if (threeReady) {
+          clearStuckDart();
+          syncPlayerToQuestionStop(state.qIndex, false);
+        }
+        renderCurrentQuestion();
+        saveState();
+      } else {
+        completeLevelSession();
+      }
+    }
+
+    function completeLevelSession() {
+      state.sessionComplete = true;
+      stopTimer();
+      if (threeReady) {
+        syncPlayerToQuestionStop(10, false);
+        triggerCelebrationFireworks();
+      }
+      playSfxCorrect();
+
+      const stLine = document.getElementById(`complete-student-line`);
+      const cScore = document.getElementById(`cert-score`);
+      const cTime = document.getElementById(`cert-time`);
+      const cAcc = document.getElementById(`cert-accuracy`);
+      const cTp = document.getElementById(`cert-tp`);
+
+      if (stLine) stLine.textContent = `${state.player.name} (${state.player.className}) — ${state.player.school} | ${LEVEL_META[state.difficulty].badge}`;
+      if (cScore) cScore.textContent = String(state.score);
+      if (cTime) cTime.textContent = formatTime(state.elapsedSec);
+      if (cAcc) cAcc.textContent = `${state.correctCount} / 10`;
+
+      let tpAchieved = `TP2`;
+      if (state.difficulty === `sukar` && state.correctCount >= 7) tpAchieved = `TP6`;
+      else if (state.difficulty === `sukar` && state.correctCount >= 4) tpAchieved = `TP5`;
+      else if (state.difficulty === `sederhana` && state.correctCount >= 7) tpAchieved = `TP4`;
+      else if (state.correctCount >= 5) tpAchieved = `TP3`;
+      if (cTp) cTp.textContent = tpAchieved;
+
+      const modal = document.getElementById(`modal-complete`);
+      if (modal) modal.classList.remove(`hidden`);
+      saveState();
+    }
+
+    function downloadReport() {
+      const content = [
+        `=== SLIP PENCAPAIAN ISTANA CARTES ===`,
+        `Topik: DSKP Matematik Tingkatan 2 - Bab 7: Koordinat (7.1.4)`,
+        `Nama Penuh: ${state.player.name}`,
+        `Kelas: ${state.player.className}`,
+        `Sekolah: ${state.player.school}`,
+        `Aras: ${LEVEL_META[state.difficulty].badge}`,
+        `Markah Terkumpul: ${state.score} (Bonus Booth: +${state.boothBonus})`,
+        `Ketepatan Soalan: ${state.correctCount} / 10`,
+        `Masa Terekod: ${formatTime(state.elapsedSec)}`,
+        `Booth Karnival Dimainkan: ${state.playedBooths.length} / 5`,
+        `=====================================`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `Slip_Istana_Cartes_${state.player.name.replace(/\s+/g, `_`)}.txt`
+        });
+      }
+    }
+
+    /* ===================================================================
+       6. 5 BOOTH INTERAKTIF KARNIVAL (HAD 1 KALI MAIN / SESI)
+       =================================================================== */
+    function getBoothSvg(id) {
+      if (id === `ring_toss`) {
+        return `<svg class="booth-icon-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="17" y="10" width="6" height="24" rx="3" fill="#d96a00"/><ellipse cx="20" cy="25" rx="14" ry="5" fill="none" stroke="#c2207f" stroke-width="4"/><ellipse cx="20" cy="17" rx="11" ry="4" fill="none" stroke="#0096cc" stroke-width="3.5"/></svg>`;
+      }
+      if (id === `balloon_pop`) {
+        return `<svg class="booth-icon-svg" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="14" cy="15" rx="9" ry="11" fill="#c2207f"/><ellipse cx="26" cy="18" rx="9" ry="11" fill="#0096cc"/><path d="M14 26 L12 36 M26 29 L28 36" stroke="#604868" stroke-width="2"/></svg>`;
+      }
+      if (id === `duck_fishing`) {
+        return `<svg class="booth-icon-svg" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 28 Q12 24 20 28 T36 28 L36 36 L4 36 Z" fill="#0096cc"/><ellipse cx="20" cy="24" rx="10" ry="7" fill="#ffd447"/><circle cx="25" cy="16" r="5" fill="#ffd447"/><polygon points="29,15 35,17 29,19" fill="#d96a00"/></svg>`;
+      }
+      if (id === `lucky_spin`) {
+        return `<svg class="booth-icon-svg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#7c52aa"/><path d="M20 20 L20 5 A15 15 0 0 1 35 20 Z" fill="#ffd447"/><path d="M20 20 L5 20 A15 15 0 0 1 20 5 Z" fill="#c2207f"/><circle cx="20" cy="20" r="4" fill="#ffffff"/></svg>`;
+      }
+      return `<svg class="booth-icon-svg" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="12" width="28" height="18" rx="4" fill="#15803d"/><rect x="10" y="16" width="20" height="10" rx="2" fill="#ffd447"/><text x="20" y="24" text-anchor="middle" font-size="8" font-weight="900" fill="#2e1a28">TIKET</text></svg>`;
+    }
+
+    function renderBoothCards() {
+      const grid = document.getElementById(`booth-grid`);
+      const alertPill = document.getElementById(`booth-stop-badge`);
+      if (!grid) return;
+
+      let activeStopBooth = null;
+      BOOTHS.forEach((b) => {
+        if (b.stopIdx === state.qIndex && !state.playedBooths.includes(b.id)) {
+          activeStopBooth = b;
+        }
+      });
+
+      if (alertPill) {
+        alertPill.textContent = activeStopBooth
+          ? `Hentian Booth: ${activeStopBooth.name}!`
+          : `Dimainkan: ${state.playedBooths.length} / 5`;
+      }
+
+      grid.innerHTML = BOOTHS.map((b) => {
+        const played = state.playedBooths.includes(b.id);
+        const isHighlight = activeStopBooth && activeStopBooth.id === b.id;
+        return `
+          <div class="booth-mini-card ${played ? `booth-done` : ``} ${isHighlight ? `booth-highlight` : ``}">
+            ${getBoothSvg(b.id)}
+            <div class="booth-label">${b.name}</div>
+            <div class="booth-sub">${b.malay}</div>
+            <button type="button" class="btn-booth-play" ${played ? `disabled` : ``} onclick="openBoothGame('${b.id}')">
+              ${played ? `Selesai (1/1)` : `Main`}
+            </button>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    let ringAnimId = null;
+
+    function openBoothGame(boothId) {
+      if (state.playedBooths.includes(boothId)) return;
+      const booth = BOOTHS.find((b) => b.id === boothId);
+      if (!booth) return;
+
+      playSfxClick();
+      const modal = document.getElementById(`modal-booth`);
+      const title = document.getElementById(`booth-modal-title`);
+      const desc = document.getElementById(`booth-modal-desc`);
+      const stage = document.getElementById(`booth-stage`);
+      const resBar = document.getElementById(`booth-result-bar`);
+
+      if (!modal || !stage) return;
+      modal.classList.remove(`hidden`);
+      if (resBar) resBar.classList.add(`hidden`);
+      if (title) title.textContent = `${booth.name} (${booth.malay})`;
+
+      if (boothId === `ring_toss`) {
+        if (desc) desc.textContent = `Tekan "Lontar Gelang!" tepat ketika penunjuk berada di zon hijau (3 percubaan).`;
+        setupRingTossMiniGame(stage);
+      } else if (boothId === `balloon_pop`) {
+        if (desc) desc.textContent = `Klik dan letupkan semua 6 belon koordinat untuk meraih mata bonus!`;
+        setupBalloonPopMiniGame(stage);
+      } else if (boothId === `duck_fishing`) {
+        if (desc) desc.textContent = `Pancing 3 ekor itik bertuah di kolam untuk mengumpul mata bonus!`;
+        setupDuckFishingMiniGame(stage);
+      } else if (boothId === `lucky_spin`) {
+        if (desc) desc.textContent = `Pusingkan Roda Bertuah Istana Cartes untuk memenangi ganjaran mata!`;
+        setupLuckySpinMiniGame(stage);
+      } else {
+        if (desc) desc.textContent = `Pilih 3 tiket emas di Kaunter Tiket untuk menebus mata bonus!`;
+        setupTicketBoothMiniGame(stage);
+      }
+    }
+
+    function completeBoothPlay(boothId, bonusPts, summaryMsg) {
+      if (!state.playedBooths.includes(boothId)) {
+        state.playedBooths.push(boothId);
+        state.boothBonus += bonusPts;
+        state.score += bonusPts;
+        playSfxCorrect();
+        updateHudHeader();
+        renderBoothCards();
+        saveState();
+      }
+      const resBar = document.getElementById(`booth-result-bar`);
+      const resTxt = document.getElementById(`booth-result-text`);
+      if (resTxt) resTxt.textContent = `${summaryMsg} (+${bonusPts} Mata Bonus!)`;
+      if (resBar) resBar.classList.remove(`hidden`);
+    }
+
+    function closeBoothModal() {
+      if (ringAnimId) {
+        cancelAnimationFrame(ringAnimId);
+        ringAnimId = null;
+      }
+      const modal = document.getElementById(`modal-booth`);
+      if (modal) modal.classList.add(`hidden`);
+    }
+
+    function setupRingTossMiniGame(stage) {
+      let tries = 3, hits = 0, pos = 10, dir = 1.9;
+      stage.innerHTML = `
+        <div style="font-weight:800;" id="rt-status">Percubaan berbaki: 3 | Terkena: 0</div>
+        <div class="ring-track"><div class="ring-zone"></div><div id="rt-cursor" class="ring-cursor"></div></div>
+        <button type="button" id="rt-btn" class="btn btn-primary">Lontar Gelang!</button>
+      `;
+      const cursor = document.getElementById(`rt-cursor`);
+      const statusEl = document.getElementById(`rt-status`);
+      const btn = document.getElementById(`rt-btn`);
+
+      function loop() {
+        pos += dir;
+        if (pos >= 92 || pos <= 2) dir *= -1;
+        if (cursor) cursor.style.left = `${pos}%`;
+        ringAnimId = requestAnimationFrame(loop);
+      }
+      ringAnimId = requestAnimationFrame(loop);
+
+      if (btn) {
+        btn.onclick = () => {
+          if (tries <= 0) return;
+          tries -= 1;
+          const inZone = pos >= 36 && pos <= 62;
+          if (inZone) { hits += 1; playSfxCorrect(); } else { playSfxThrow(); }
+          if (statusEl) statusEl.textContent = `Percubaan berbaki: ${tries} | Terkena: ${hits}`;
+          if (tries === 0) {
+            btn.disabled = true;
+            cancelAnimationFrame(ringAnimId);
+            ringAnimId = null;
+            const bonus = hits === 3 ? 10 : hits === 2 ? 7 : hits === 1 ? 4 : 2;
+            completeBoothPlay(`ring_toss`, bonus, `Anda berjaya memasukkan ${hits}/3 gelang`);
+          }
+        };
+      }
+    }
+
+    function setupBalloonPopMiniGame(stage) {
+      let popped = 0;
+      const coords = [`(2, 4)`, `(-3, 1)`, `(5, -2)`, `(-1, -4)`, `(0, 3)`, `(4, 4)`];
+      stage.innerHTML = `
+        <div style="font-weight:800;" id="bp-status">Belon diletupkan: 0 / 6</div>
+        <div class="mini-game-grid" id="bp-grid">
+          ${coords.map((c, i) => `
+            <button type="button" class="mini-tile-btn" id="bp-tile-${i}">
+              <span style="font-size:1.4rem;">🎈</span>
+              <span>${c}</span>
+            </button>
+          `).join(``)}
+        </div>
+      `;
+      coords.forEach((_, i) => {
+        const b = document.getElementById(`bp-tile-${i}`);
+        if (b) {
+          b.onclick = () => {
+            b.disabled = true;
+            b.innerHTML = `<span style="color:var(--positive);">💥 POP!</span>`;
+            popped += 1;
+            playSfxClick();
+            const st = document.getElementById(`bp-status`);
+            if (st) st.textContent = `Belon diletupkan: ${popped} / 6`;
+            if (popped === 6) {
+              completeBoothPlay(`balloon_pop`, 6, `Semua 6 belon koordinat berjaya diletupkan`);
+            }
+          };
+        }
+      });
+    }
+
+    function setupDuckFishingMiniGame(stage) {
+      let caught = 0;
+      const pts = [3, 2, 4, 2, 3, 1];
+      let total = 0;
+      stage.innerHTML = `
+        <div style="font-weight:800;" id="df-status">Pancing 3 ekor itik (0 / 3)</div>
+        <div class="mini-game-grid">
+          ${pts.map((p, i) => `
+            <button type="button" class="mini-tile-btn" id="df-tile-${i}">
+              <span style="font-size:1.45rem;">🦆</span>
+              <span>Itik #${i + 1}</span>
+            </button>
+          `).join(``)}
+        </div>
+      `;
+      pts.forEach((p, i) => {
+        const b = document.getElementById(`df-tile-${i}`);
+        if (b) {
+          b.onclick = () => {
+            if (caught >= 3) return;
+            b.disabled = true;
+            caught += 1;
+            total += p;
+            b.innerHTML = `<strong style="color:var(--primary);">+${p} Mata!</strong>`;
+            playSfxClick();
+            const st = document.getElementById(`df-status`);
+            if (st) st.textContent = `Itik dipancing: ${caught} / 3`;
+            if (caught === 3) {
+              for (let j = 0; j < pts.length; j++) {
+                const other = document.getElementById(`df-tile-${j}`);
+                if (other) other.disabled = true;
+              }
+              completeBoothPlay(`duck_fishing`, total, `3 ekor itik bertuah berjaya dipancing`);
+            }
+          };
+        }
+      });
+    }
+
+    function setupLuckySpinMiniGame(stage) {
+      const prizes = [5, 8, 3, 10, 4, 6];
+      const colors = [`#c2207f`, `#0096cc`, `#d96a00`, `#7c52aa`, `#15803d`, `#e11d48`];
+      let wedges = ``;
+      for (let i = 0; i < 6; i++) {
+        const a0 = (i * 60 - 90) * Math.PI / 180;
+        const a1 = ((i + 1) * 60 - 90) * Math.PI / 180;
+        const x1 = 100 + 95 * Math.cos(a0), y1 = 100 + 95 * Math.sin(a0);
+        const x2 = 100 + 95 * Math.cos(a1), y2 = 100 + 95 * Math.sin(a1);
+        const midA = (a0 + a1) / 2;
+        const tx = 100 + 62 * Math.cos(midA), ty = 100 + 62 * Math.sin(midA);
+        wedges += `<path d="M100 100 L${x1.toFixed(1)} ${y1.toFixed(1)} A95 95 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${colors[i]}" stroke="#ffffff" stroke-width="2"/>`;
+        wedges += `<text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-weight="900" font-size="16">+${prizes[i]}</text>`;
+      }
+      stage.innerHTML = `
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <svg id="lucky-wheel-svg" viewBox="0 0 200 200">${wedges}<circle cx="100" cy="100" r="18" fill="#ffffff"/></svg>
+        </div>
+        <button type="button" id="ls-btn" class="btn btn-primary">Pusing Roda Bertuah!</button>
+      `;
+      const btn = document.getElementById(`ls-btn`);
+      const wheel = document.getElementById(`lucky-wheel-svg`);
+      if (btn && wheel) {
+        btn.onclick = () => {
+          btn.disabled = true;
+          playSfxThrow();
+          const idx = Math.floor(Math.random() * 6);
+          const targetDeg = 1440 + (360 - (idx * 60 + 30));
+          wheel.style.transform = `rotate(${targetDeg}deg)`;
+          setTimeout(() => {
+            completeBoothPlay(`lucky_spin`, prizes[idx], `Roda berhenti pada ganjaran +${prizes[idx]}`);
+          }, 2050);
+        };
+      }
+    }
+
+    function setupTicketBoothMiniGame(stage) {
+      let picked = 0, total = 0;
+      const vals = [2, 4, 3, 5, 2, 3];
+      stage.innerHTML = `
+        <div style="font-weight:800;" id="tb-status">Pilih 3 Tiket Emas (0 / 3)</div>
+        <div class="mini-game-grid">
+          ${vals.map((v, i) => `
+            <button type="button" class="mini-tile-btn" id="tb-tile-${i}">
+              <span style="font-size:1.35rem;">🎟️</span>
+              <span>Tiket #${i + 1}</span>
+            </button>
+          `).join(``)}
+        </div>
+      `;
+      vals.forEach((v, i) => {
+        const b = document.getElementById(`tb-tile-${i}`);
+        if (b) {
+          b.onclick = () => {
+            if (picked >= 3) return;
+            b.disabled = true;
+            picked += 1;
+            total += v;
+            b.innerHTML = `<strong style="color:var(--warning);">+${v} Mata</strong>`;
+            playSfxClick();
+            const st = document.getElementById(`tb-status`);
+            if (st) st.textContent = `Tiket dibuka: ${picked} / 3`;
+            if (picked === 3) {
+              for (let j = 0; j < vals.length; j++) {
+                const other = document.getElementById(`tb-tile-${j}`);
+                if (other) other.disabled = true;
+              }
+              completeBoothPlay(`ticket_booth`, total, `Anda menebus 3 tiket emas karnival`);
+            }
+          };
+        }
+      });
+    }
+
+    /* ===================================================================
+       7. THREE.JS 3D CARNIVAL SCENE & DARTBOARD FIX #1
+       =================================================================== */
+    let threeReady = false;
+    let scene, camera, renderer, raycaster;
+    let playerGroup, leftArm, rightArm, leftLeg, rightLeg;
+    let playerTargetZ = 0, playerCurrentZ = 0, walkPhase = 0;
+    let cameraYawRad = 0;
+    let isDraggingCanvas = false, lastPointerX = 0;
+    let dartTargets = []; // { group, faceGroup, dartMesh, labelMat, boardMat, optIdx, worldAnchor }
+    let coasterCurve = null, coasterTrain = null, coasterT = 0;
+    let ferrisWheel = null;
+    let fireworkParticles = [];
+    let flyingDart = null;
+    let stuckDart = null;
+    let clock = null;
+
+    function initThreeIfNeeded() {
+      if (threeReady || typeof THREE === `undefined`) return;
+      const canvas = document.getElementById(`game-canvas`);
+      const wrap = document.getElementById(`viewport-wrap`);
+      if (!canvas || !wrap) return;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x87cefa);
+      scene.fog = new THREE.Fog(0xbfe9ff, 55, 220);
+
+      const w = wrap.clientWidth || 720;
+      const h = wrap.clientHeight || 480;
+      camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 320);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      renderer.shadowMap.enabled = true;
+
+      raycaster = new THREE.Raycaster();
+      clock = new THREE.Clock();
+
+      // Lighting
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x86efac, 0.95);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.05);
+      sun.position.set(22, 38, 25);
+      sun.castShadow = true;
+      scene.add(sun);
+
+      buildCarnivalEnvironment();
+      buildIstanaBelonCastle();
+      buildRollercoaster();
+      buildFerrisWheel();
+      build3DBoothsAlongPath();
+      buildPlayerCharacter();
+      buildFourDartboardTargets();
+
+      // Canvas pointer drag for 180° camera & raycast dart clicks
+      let pointerDownX = 0, pointerDownY = 0;
+      canvas.addEventListener(`pointerdown`, (e) => {
+        isDraggingCanvas = true;
+        lastPointerX = e.clientX;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+      });
+      window.addEventListener(`pointermove`, (e) => {
+        if (!isDraggingCanvas) return;
+        const dx = e.clientX - lastPointerX;
+        lastPointerX = e.clientX;
+        const deg = THREE.MathUtils.radToDeg(cameraYawRad) - dx * 0.35;
+        setCameraYawDeg(Math.max(-90, Math.min(90, deg)));
+      });
+      window.addEventListener(`pointerup`, (e) => {
+        if (!isDraggingCanvas) return;
+        isDraggingCanvas = false;
+        const moveDist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+        if (moveDist < 6 && e.target === canvas) {
+          handleCanvasRaycastClick(e);
+        }
+      });
+
+      window.addEventListener(`resize`, onWindowResize);
+
+      threeReady = true;
+      syncPlayerToQuestionStop(state.qIndex, true);
+      updateDartboardLabelsForQuestion();
+      animateThree();
+    }
+
+    function onWindowResize() {
+      if (!threeReady || !renderer || !camera) return;
+      const wrap = document.getElementById(`viewport-wrap`);
+      if (!wrap) return;
+      const w = wrap.clientWidth || 720;
+      const h = wrap.clientHeight || 480;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    function setCameraYawDeg(deg) {
+      const clamped = Math.max(-90, Math.min(90, Number(deg) || 0));
+      cameraYawRad = THREE.MathUtils.degToRad(clamped);
+      const slider = document.getElementById(`camera-yaw-slider`);
+      if (slider) slider.value = String(Math.round(clamped));
+    }
+
+    function onCameraSliderInput(val) {
+      setCameraYawDeg(val);
+    }
+
+    function handleCanvasRaycastClick(e) {
+      if (state.answeredCurrent || state.isThrowing || state.sessionComplete) return;
+      const canvas = document.getElementById(`game-canvas`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      raycaster.setFromCamera(mouse, camera);
+      const targetMeshes = [];
+      dartTargets.forEach((dt) => {
+        targetMeshes.push(dt.boardMesh, dt.labelMesh);
+      });
+      const hits = raycaster.intersectObjects(targetMeshes, false);
+      if (hits.length > 0) {
+        const hitObj = hits[0].object;
+        if (typeof hitObj.userData.optIdx === `number`) {
+          throwDartAtOption(hitObj.userData.optIdx);
+        }
+      }
+    }
+
+    function buildCarnivalEnvironment() {
+      // Grass Ground
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(340, 340),
+        new THREE.MeshLambertMaterial({ color: 0x6ee7b7 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Festive Carnival Path (z = 12 to -165)
+      const path = new THREE.Mesh(
+        new THREE.BoxGeometry(9.5, 0.14, 185),
+        new THREE.MeshLambertMaterial({ color: 0xfef3c7 })
+      );
+      path.position.set(0, 0.07, -78);
+      scene.add(path);
+
+      // Pink/Sky Checkered Borders along path
+      const borderMatA = new THREE.MeshLambertMaterial({ color: 0xc2207f });
+      const borderMatB = new THREE.MeshLambertMaterial({ color: 0x0096cc });
+      for (let z = 10; z >= -165; z -= 4) {
+        const idx = Math.abs(z / 4);
+        const mat = idx % 2 === 0 ? borderMatA : borderMatB;
+        const bLeft = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 3.8), mat);
+        bLeft.position.set(-5.0, 0.11, z);
+        scene.add(bLeft);
+        const bRight = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 3.8), mat);
+        bRight.position.set(5.0, 0.11, z);
+        scene.add(bRight);
+      }
+
+      // Lamp posts & Overhead Pennant Flags
+      const poleMat = new THREE.MeshLambertMaterial({ color: 0x3b2d4a });
+      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd447 });
+      const flagColors = [0xc2207f, 0x0096cc, 0xffd447, 0x7c52aa, 0x10b981];
+
+      for (let z = 0; z >= -156; z -= 18) {
+        [-5.6, 5.6].forEach((x) => {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 5.2, 8), poleMat);
+          pole.position.set(x, 2.6, z);
+          scene.add(pole);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), bulbMat);
+          bulb.position.set(x, 5.3, z);
+          scene.add(bulb);
+        });
+        // Bunting garland across path
+        for (let f = -4.2; f <= 4.2; f += 1.2) {
+          const sagY = 4.9 - (1 - Math.pow(f / 4.5, 2)) * 0.55;
+          const flag = new THREE.Mesh(
+            new THREE.ConeGeometry(0.32, 0.65, 3),
+            new THREE.MeshLambertMaterial({ color: flagColors[Math.abs(Math.round(f * 2 + z)) % flagColors.length] })
+          );
+          flag.rotation.x = Math.PI;
+          flag.position.set(f, sagY, z);
+          scene.add(flag);
+        }
+      }
+
+      // Fluffy Clouds
+      const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      for (let i = 0; i < 12; i++) {
+        const cg = new THREE.Group();
+        const cx = (i % 2 === 0 ? -1 : 1) * (18 + (i * 7) % 35);
+        const cz = -15 - i * 15;
+        const cy = 22 + (i % 3) * 4;
+        [0, -2, 2].forEach((ox, j) => {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(j === 0 ? 3.2 : 2.3, 12, 12), cloudMat);
+          puff.position.set(ox, j === 0 ? 0.5 : 0, 0);
+          cg.add(puff);
+        });
+        cg.position.set(cx, cy, cz);
+        scene.add(cg);
+      }
+    }
+
+    function buildIstanaBelonCastle() {
+      const castle = new THREE.Group();
+      castle.position.set(0, 0, -182);
+
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0xfff1f9 });
+      const pinkRoof = new THREE.MeshLambertMaterial({ color: 0xc2207f });
+      const skyRoof = new THREE.MeshLambertMaterial({ color: 0x0096cc });
+      const goldMat = new THREE.MeshLambertMaterial({ color: 0xffd447 });
+
+      // Central Keep
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 12), wallMat);
+      keep.position.set(0, 7, 0);
+      castle.add(keep);
+
+      const centerSpire = new THREE.Mesh(new THREE.ConeGeometry(6.5, 11, 8), pinkRoof);
+      centerSpire.position.set(0, 19.5, 0);
+      castle.add(centerSpire);
+
+      // Gate Archway
+      const arch = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 13, 16, 1, false, 0, Math.PI), new THREE.MeshLambertMaterial({ color: 0x2e1a28 }));
+      arch.rotation.z = Math.PI / 2;
+      arch.rotation.y = Math.PI / 2;
+      arch.position.set(0, 3.2, 0.2);
+      castle.add(arch);
+
+      // Side Towers + Giant Tethered Balloons
+      const balloonColors = [0xff66b8, 0x38bdf8, 0xffd447, 0xa855f7];
+      [-10.5, 10.5].forEach((tx, idx) => {
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 17, 16), wallMat);
+        tower.position.set(tx, 8.5, 2);
+        castle.add(tower);
+
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.1, 7.5, 16), idx === 0 ? skyRoof : pinkRoof);
+        roof.position.set(tx, 20.5, 2);
+        castle.add(roof);
+
+        // Giant Balloon above tower
+        const b1 = new THREE.Mesh(new THREE.SphereGeometry(2.8, 18, 18), new THREE.MeshLambertMaterial({ color: balloonColors[idx] }));
+        b1.position.set(tx, 28.5, 2);
+        castle.add(b1);
+        const b2 = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 16), new THREE.MeshLambertMaterial({ color: balloonColors[idx + 2] }));
+        b2.position.set(tx + (idx === 0 ? -2.8 : 2.8), 26.2, 3.5);
+        castle.add(b2);
+      });
+
+      // Crown star at top
+      const crown = new THREE.Mesh(new THREE.OctahedronGeometry(2.0), goldMat);
+      crown.position.set(0, 27, 0);
+      castle.add(crown);
+
+      scene.add(castle);
+    }
+
+    function buildRollercoaster() {
+      const pts = [
+        new THREE.Vector3(18, 3.5, -15),
+        new THREE.Vector3(24, 14, -45),
+        new THREE.Vector3(19, 6, -75),
+        new THREE.Vector3(28, 18, -108),
+        new THREE.Vector3(20, 7, -142),
+        new THREE.Vector3(14, 4, -105),
+        new THREE.Vector3(13, 3.5, -55)
+      ];
+      coasterCurve = new THREE.CatmullRomCurve3(pts, true);
+      const railGeo = new THREE.TubeGeometry(coasterCurve, 90, 0.35, 8, true);
+      const railMat = new THREE.MeshLambertMaterial({ color: 0xff66b8 });
+      const rail = new THREE.Mesh(railGeo, railMat);
+      scene.add(rail);
+
+      // Support Pillars
+      const pillMat = new THREE.MeshLambertMaterial({ color: 0x604868 });
+      pts.forEach((p) => {
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, p.y, 8), pillMat);
+        pillar.position.set(p.x, p.y / 2, p.z);
+        scene.add(pillar);
+      });
+
+      // Coaster Train
+      coasterTrain = new THREE.Group();
+      const carColors = [0xffd447, 0x0096cc, 0xc2207f];
+      for (let i = 0; i < 3; i++) {
+        const car = new THREE.Mesh(
+          new THREE.BoxGeometry(1.5, 1.0, 2.1),
+          new THREE.MeshLambertMaterial({ color: carColors[i] })
+        );
+        car.position.z = -i * 2.3;
+        coasterTrain.add(car);
+      }
+      scene.add(coasterTrain);
+    }
+
+    function buildFerrisWheel() {
+      ferrisWheel = new THREE.Group();
+      ferrisWheel.position.set(-24, 15, -110);
+
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(11, 0.45, 10, 32),
+        new THREE.MeshLambertMaterial({ color: 0x0096cc })
+      );
+      ferrisWheel.add(rim);
+
+      const spokeMat = new THREE.MeshLambertMaterial({ color: 0xffd447 });
+      const gondolaColors = [0xc2207f, 0xffd447, 0x7c52aa, 0x10b981];
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 22, 6), spokeMat);
+        spoke.rotation.z = ang;
+        ferrisWheel.add(spoke);
+
+        const gondola = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 1.8, 1.8),
+          new THREE.MeshLambertMaterial({ color: gondolaColors[i % gondolaColors.length] })
+        );
+        gondola.position.set(Math.cos(ang) * 11, Math.sin(ang) * 11, 0);
+        ferrisWheel.add(gondola);
+      }
+      scene.add(ferrisWheel);
+
+      // Stand legs
+      const legMat = new THREE.MeshLambertMaterial({ color: 0x4b5563 });
+      [-3, 3].forEach((zOff) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 17, 8), legMat);
+        leg.position.set(-24, 7.5, -110 + zOff);
+        scene.add(leg);
+      });
+    }
+
+    function makeSignTexture(text, bgHex) {
+      const c = document.createElement(`canvas`);
+      c.width = 512;
+      c.height = 160;
+      const ctx = c.getContext(`2d`);
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = `#ffffff`;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 492, 140);
+      ctx.fillStyle = `#ffffff`;
+      ctx.font = `900 48px DM Sans, sans-serif`;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(text, 256, 82);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function build3DBoothsAlongPath() {
+      BOOTHS.forEach((b, i) => {
+        const z = -(b.stopIdx * 13 + 8);
+        const side = i % 2 === 0 ? -9.5 : 9.5;
+        const g = new THREE.Group();
+        g.position.set(side, 0, z);
+        g.rotation.y = side < 0 ? Math.PI / 4 : -Math.PI / 4;
+
+        const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 3.2), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        base.position.y = 1.1;
+        g.add(base);
+
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 2.2, 4), new THREE.MeshLambertMaterial({ color: new THREE.Color(b.color) }));
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 4.2;
+        g.add(roof);
+
+        const signMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.8, 1.1),
+          new THREE.MeshBasicMaterial({ map: makeSignTexture(b.name, b.color) })
+        );
+        signMesh.position.set(0, 2.85, 1.68);
+        g.add(signMesh);
+
+        scene.add(g);
+      });
+    }
+
+    function buildPlayerCharacter() {
+      playerGroup = new THREE.Group();
+      const skinMat = new THREE.MeshLambertMaterial({ color: 0xfed7aa });
+      const shirtMat = new THREE.MeshLambertMaterial({ color: 0xc2207f });
+      const pantsMat = new THREE.MeshLambertMaterial({ color: 0x1e3a8a });
+      const capMat = new THREE.MeshLambertMaterial({ color: 0xffd447 });
+
+      // Torso
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.55), shirtMat);
+      torso.position.y = 1.45;
+      playerGroup.add(torso);
+
+      // Backpack
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.35), new THREE.MeshLambertMaterial({ color: 0x0096cc }));
+      pack.position.set(0, 1.48, 0.42);
+      playerGroup.add(pack);
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), skinMat);
+      head.position.y = 2.42;
+      playerGroup.add(head);
+
+      // Cap
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.48, 0.25, 16), capMat);
+      cap.position.y = 2.72;
+      playerGroup.add(cap);
+
+      // Arms
+      leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.85, 0.28), shirtMat);
+      leftArm.position.set(-0.66, 1.45, 0);
+      playerGroup.add(leftArm);
+
+      rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.85, 0.28), shirtMat);
+      rightArm.position.set(0.66, 1.45, 0);
+      playerGroup.add(rightArm);
+
+      // Legs
+      leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), pantsMat);
+      leftLeg.position.set(-0.24, 0.45, 0);
+      playerGroup.add(leftLeg);
+
+      rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), pantsMat);
+      rightLeg.position.set(0.24, 0.45, 0);
+      playerGroup.add(rightLeg);
+
+      scene.add(playerGroup);
+    }
+
+    /* ===================================================================
+       FIX #1: 3D DARTBOARDS & A/B/C/D SIGNBOARDS
+       - Drawn on high-DPI CanvasTexture with flipY = true (default)
+       - Placed on PlaneGeometry / CircleGeometry facing +Z natively
+       - Yaw-only billboard lookAt(camera.x, boardY, camera.z) so local +Y
+         always stays strictly UP and +Z faces camera -> NEVER upside down,
+         NEVER mirrored, NEVER flipped!
+       =================================================================== */
+    const OPT_COLORS = [`#c2207f`, `#0096cc`, `#d96a00`, `#7c52aa`];
+    const OPT_LETTERS = [`A`, `B`, `C`, `D`];
+
+    function createDartboardFaceTexture(letter, hexColor) {
+      const c = document.createElement(`canvas`);
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext(`2d`);
+
+      // Outer white ring
+      ctx.fillStyle = `#ffffff`;
+      ctx.beginPath();
+      ctx.arc(256, 256, 250, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Colored outer border
+      ctx.strokeStyle = hexColor;
+      ctx.lineWidth = 28;
+      ctx.beginPath();
+      ctx.arc(256, 256, 232, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Alternating dart rings
+      const rings = [
+        { r: 190, color: `#fef7ff` },
+        { r: 150, color: hexColor },
+        { r: 108, color: `#ffffff` },
+        { r: 66, color: `#ffd447` }
+      ];
+      rings.forEach((rg) => {
+        ctx.fillStyle = rg.color;
+        ctx.beginPath();
+        ctx.arc(256, 256, rg.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Crisp upright letter A/B/C/D at center
+      ctx.fillStyle = `#2e1a28`;
+      ctx.font = `900 92px DM Sans, sans-serif`;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(letter, 256, 260);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createAnswerLabelTexture(letter, answerText, hexColor) {
+      const c = document.createElement(`canvas`);
+      c.width = 512;
+      c.height = 192;
+      const ctx = c.getContext(`2d`);
+
+      // White card background with rounded border look
+      ctx.fillStyle = `#ffffff`;
+      ctx.fillRect(0, 0, 512, 192);
+
+      ctx.strokeStyle = hexColor;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, 498, 178);
+
+      // Left colored badge for A/B/C/D
+      ctx.fillStyle = hexColor;
+      ctx.beginPath();
+      ctx.arc(76, 96, 46, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `#ffffff`;
+      ctx.font = `900 58px DM Sans, sans-serif`;
+      ctx.textAlign = `center`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(letter, 76, 99);
+
+      // Option Answer Text on the right
+      ctx.fillStyle = `#2e1a28`;
+      const fontSize = answerText.length > 13 ? 34 : 44;
+      ctx.font = `800 ${fontSize}px DM Sans, sans-serif`;
+      ctx.textAlign = `left`;
+      ctx.textBaseline = `middle`;
+      ctx.fillText(answerText, 142, 98, 345);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function buildFourDartboardTargets() {
+      const xOffsets = [-4.6, -1.55, 1.55, 4.6];
+      const zOffsets = [-8.5, -10.0, -10.0, -8.5];
+
+      for (let i = 0; i < 4; i++) {
+        const group = new THREE.Group();
+        const stand = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.22, 2.2, 12),
+          new THREE.MeshLambertMaterial({ color: 0x604868 })
+        );
+        stand.position.y = 1.1;
+        group.add(stand);
+
+        const faceGroup = new THREE.Group();
+        faceGroup.position.set(0, 2.55, 0);
+        group.add(faceGroup);
+
+        // Front Dartboard Circle (+Z facing camera, upright!)
+        const boardMat = new THREE.MeshBasicMaterial({
+          map: createDartboardFaceTexture(OPT_LETTERS[i], OPT_COLORS[i])
+        });
+        const boardMesh = new THREE.Mesh(new THREE.CircleGeometry(1.02, 48), boardMat);
+        boardMesh.position.z = 0.08;
+        boardMesh.userData.optIdx = i;
+        faceGroup.add(boardMesh);
+
+        // Solid backing disc behind dartboard
+        const backDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.04, 1.04, 0.12, 32),
+          new THREE.MeshLambertMaterial({ color: new THREE.Color(OPT_COLORS[i]) })
+        );
+        backDisc.rotation.x = Math.PI / 2;
+        faceGroup.add(backDisc);
+
+        // Top Upright Signboard showing A / B / C / D + option value (+Z facing camera)
+        const labelMat = new THREE.MeshBasicMaterial({
+          map: createAnswerLabelTexture(OPT_LETTERS[i], `...`, OPT_COLORS[i])
+        });
+        const labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 0.96), labelMat);
+        labelMesh.position.set(0, 1.62, 0.09);
+        labelMesh.userData.optIdx = i;
+        faceGroup.add(labelMesh);
+
+        // Solid backing plate behind signboard so it's never reversed
+        const labelBack = new THREE.Mesh(
+          new THREE.BoxGeometry(2.6, 1.0, 0.08),
+          new THREE.MeshLambertMaterial({ color: new THREE.Color(OPT_COLORS[i]) })
+        );
+        labelBack.position.set(0, 1.62, 0.03);
+        faceGroup.add(labelBack);
+
+        scene.add(group);
+        dartTargets.push({
+          group,
+          faceGroup,
+          boardMesh,
+          labelMesh,
+          labelMat,
+          xOff: xOffsets[i],
+          zOff: zOffsets[i]
+        });
+      }
+    }
+
+    function updateDartboardLabelsForQuestion() {
+      if (!threeReady) return;
+      const q = getCurrentQuestion();
+      dartTargets.forEach((dt, i) => {
+        const newTex = createAnswerLabelTexture(OPT_LETTERS[i], q.opts[i], OPT_COLORS[i]);
+        if (dt.labelMat.map) dt.labelMat.map.dispose();
+        dt.labelMat.map = newTex;
+        dt.labelMat.needsUpdate = true;
+      });
+    }
+
+    function syncPlayerToQuestionStop(qIdx, instant) {
+      playerTargetZ = -(qIdx * 13);
+      if (instant) {
+        playerCurrentZ = playerTargetZ;
+        if (playerGroup) playerGroup.position.z = playerCurrentZ;
+      }
+      dartTargets.forEach((dt) => {
+        dt.group.position.set(dt.xOff, 0, playerTargetZ + dt.zOff);
+        dt.group.visible = qIdx < 10;
+      });
+    }
+
+    function clearStuckDart() {
+      if (stuckDart && scene) {
+        scene.remove(stuckDart);
+        stuckDart = null;
+      }
+    }
+
+    function create3DDartMesh(hexColor) {
+      const g = new THREE.Group();
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8),
+        new THREE.MeshLambertMaterial({ color: new THREE.Color(hexColor) })
+      );
+      shaft.rotation.x = Math.PI / 2;
+      g.add(shaft);
+
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.08, 0.25, 8),
+        new THREE.MeshLambertMaterial({ color: 0x334155 })
+      );
+      tip.rotation.x = Math.PI / 2;
+      tip.position.z = 0.55;
+      g.add(tip);
+
+      const fin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.32, 0.22),
+        new THREE.MeshLambertMaterial({ color: 0xffd447 })
+      );
+      fin.position.z = -0.42;
+      g.add(fin);
+      return g;
+    }
+
+    function launchThreeDart(optIdx, onArrive) {
+      clearStuckDart();
+      const target = dartTargets[optIdx];
+      if (!target || !playerGroup) {
+        onArrive();
+        return;
+      }
+      const startPos = new THREE.Vector3(playerGroup.position.x + 0.7, 2.0, playerGroup.position.z - 0.5);
+      const endPos = new THREE.Vector3(
+        target.group.position.x,
+        target.faceGroup.position.y,
+        target.group.position.z + 0.18
+      );
+
+      const dartMesh = create3DDartMesh(OPT_COLORS[optIdx]);
+      dartMesh.position.copy(startPos);
+      scene.add(dartMesh);
+
+      flyingDart = {
+        mesh: dartMesh,
+        start: startPos,
+        end: endPos,
+        progress: 0,
+        onArrive
+      };
+    }
+
+    function triggerCelebrationFireworks() {
+      const originX = (Math.random() - 0.5) * 28;
+      const originY = 18 + Math.random() * 10;
+      const originZ = playerCurrentZ - 38 - Math.random() * 25;
+      const colors = [0xff66b8, 0x38bdf8, 0xffd447, 0xa3e635, 0xc084fc];
+      const chosenColor = colors[Math.floor(Math.random() * colors.length)];
+
+      for (let i = 0; i < 24; i++) {
+        const p = new THREE.Mesh(
+          new THREE.SphereGeometry(0.28, 6, 6),
+          new THREE.MeshBasicMaterial({ color: chosenColor })
+        );
+        p.position.set(originX, originY, originZ);
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI;
+        const speed = 7 + Math.random() * 9;
+        scene.add(p);
+        fireworkParticles.push({
+          mesh: p,
+          vx: Math.sin(phi) * Math.cos(theta) * speed,
+          vy: Math.cos(phi) * speed,
+          vz: Math.sin(phi) * Math.sin(theta) * speed,
+          life: 1.4
+        });
+      }
+    }
+
+    let fireworkCooldown = 1.6;
+
+    function animateThree() {
+      requestAnimationFrame(animateThree);
+      if (!renderer || !scene || !camera) return;
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // Continuous walking animation of player along carnival path
+      if (playerGroup) {
+        const diffZ = playerTargetZ - playerCurrentZ;
+        const isMovingToStop = Math.abs(diffZ) > 0.08;
+        if (isMovingToStop) {
+          playerCurrentZ += Math.sign(diffZ) * Math.min(Math.abs(diffZ), dt * 11);
+        }
+        playerGroup.position.z = playerCurrentZ;
+        walkPhase += dt * (isMovingToStop ? 11 : 4.2);
+
+        const swing = Math.sin(walkPhase) * (isMovingToStop ? 0.65 : 0.25);
+        if (leftLeg) leftLeg.rotation.x = swing;
+        if (rightLeg) rightLeg.rotation.x = -swing;
+        if (leftArm) leftArm.rotation.x = -swing * 0.8;
+        if (rightArm) rightArm.rotation.x = flyingDart ? -1.4 : swing * 0.8;
+        playerGroup.position.y = Math.abs(Math.sin(walkPhase)) * (isMovingToStop ? 0.18 : 0.06);
+      }
+
+      // 180-degree camera orbit centered around player
+      const camRadius = 9.2;
+      const lookTarget = new THREE.Vector3(0, 2.3, playerCurrentZ - 9.5);
+      const camX = Math.sin(cameraYawRad) * camRadius;
+      const camZ = playerCurrentZ + 6.8 + (1 - Math.cos(cameraYawRad)) * 3.5;
+      camera.position.set(camX, 4.4, camZ);
+      camera.lookAt(lookTarget);
+
+      // Ensure ALL 4 Dartboard targets & A/B/C/D labels face camera upright
+      dartTargets.forEach((dtObj) => {
+        dtObj.faceGroup.lookAt(camera.position.x, dtObj.faceGroup.position.y, camera.position.z);
+      });
+
+      // Flying Dart arc
+      if (flyingDart) {
+        flyingDart.progress += dt * 2.2;
+        const t = Math.min(flyingDart.progress, 1);
+        flyingDart.mesh.position.lerpVectors(flyingDart.start, flyingDart.end, t);
+        flyingDart.mesh.position.y += Math.sin(t * Math.PI) * 2.2;
+        flyingDart.mesh.lookAt(flyingDart.end);
+        if (t >= 1) {
+          const cb = flyingDart.onArrive;
+          stuckDart = flyingDart.mesh;
+          flyingDart = null;
+          cb();
+        }
+      }
+
+      // Rollercoaster continuous loop
+      if (coasterCurve && coasterTrain) {
+        coasterT = (coasterT + dt * 0.085) % 1;
+        const pos = coasterCurve.getPointAt(coasterT);
+        const look = coasterCurve.getPointAt((coasterT + 0.02) % 1);
+        coasterTrain.position.copy(pos);
+        coasterTrain.lookAt(look);
+      }
+
+      // Ferris wheel continuous rotation
+      if (ferrisWheel) {
+        ferrisWheel.rotation.z += dt * 0.28;
+      }
+
+      // Ambient & Celebration Fireworks
+      fireworkCooldown -= dt;
+      if (fireworkCooldown <= 0) {
+        fireworkCooldown = 2.6 + Math.random() * 2.0;
+        triggerCelebrationFireworks();
+      }
+      for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+        const fp = fireworkParticles[i];
+        fp.life -= dt;
+        fp.vy -= dt * 7.5;
+        fp.mesh.position.x += fp.vx * dt;
+        fp.mesh.position.y += fp.vy * dt;
+        fp.mesh.position.z += fp.vz * dt;
+        fp.mesh.scale.setScalar(Math.max(0.05, fp.life));
+        if (fp.life <= 0) {
+          scene.remove(fp.mesh);
+          fireworkParticles.splice(i, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ===================================================================
+       8. APP INITIALIZATION
+       =================================================================== */
+    async function initApp() {
+      const hasSaved = await loadSavedState();
+      if (hasSaved) {
+        const resumeBtn = document.getElementById(`btn-resume-intro`);
+        if (resumeBtn) {
+          resumeBtn.classList.remove(`hidden`);
+          resumeBtn.innerHTML = `<i data-lucide="play-circle"></i><span>Teruskan (${state.player.name})</span>`;
+        }
+      }
+      if (window.lucide) window.lucide.createIcons();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
